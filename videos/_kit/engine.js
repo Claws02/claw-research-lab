@@ -13,6 +13,26 @@
   const fmt = n => Math.round(n).toLocaleString('en-US');
 
   const EP = window.EP;
+  // Voiceover mode: window.VO (written by vo.py into <edition>/vo/vo.js) maps a
+  // section id to {dur, cues, warp}. The section then runs on the take's clock:
+  // dur = take length, captions at the spoken times, and every animation time is
+  // pulled through `warp` ([[real_s, design_s], ...], piecewise linear) so each
+  // visual lands when its line is said. Sections without a take keep design time.
+  const VO = window.VO || {};
+  EP.sections.forEach(s => {
+    s.design = { dur: s.dur, cues: s.cues || [] };
+    const v = VO[s.id];
+    if (v) { s.dur = v.dur; s.cues = v.cues; s.warp = v.warp; }
+  });
+  const warpT = (s, lt) => {
+    const w = s.warp; if (!w || !w.length) return lt;
+    if (lt <= w[0][0]) return w[0][1] + (lt - w[0][0]);
+    for (let i = 1; i < w.length; i++) if (lt <= w[i][0]) {
+      const [r0, d0] = w[i - 1], [r1, d1] = w[i];
+      return d0 + (d1 - d0) * (lt - r0) / Math.max(1e-6, r1 - r0);
+    }
+    const [rl, dl] = w[w.length - 1]; return dl + (lt - rl);
+  };
   let t0 = 0;
   EP.sections.forEach((s, i) => { s.start = t0; t0 += s.dur - (i < EP.sections.length - 1 ? XF : 0); });
   EP.total = t0;
@@ -107,7 +127,7 @@
       const fin = i === 0 ? 1 : ease(lt / XF);
       const fout = i === EP.sections.length - 1 ? clamp((s.dur - lt) / 0.8) : ease((s.dur - lt) / XF);
       s.el.style.opacity = Math.min(fin, fout);
-      drawSection(s, lt);
+      drawSection(s, warpT(s, lt));
     });
     caption(t);
   };

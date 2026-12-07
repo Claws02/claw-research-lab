@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CLAW voiceover booth</title>
+<meta name="claude:search" content="A phone-first voiceover booth for a video series. It shows the narration script for each section of an edition as large teleprompter text; the reader records a take in the phone's own voice recorder, picks the file, and the page converts and uploads it against that section. Dark studio look with amber accents, like a broadcast teleprompter or recording slate.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm studio tool; one job per screen, big readable script.
+   IDEA: a broadcast teleprompter + recording slate: each section is a slate card with its copy.
+   PICTURE: the script itself, large, with a slate strip showing take status.
+   COLOUR and TYPE: the CLAW video kit (indigo ground, amber = chosen/recorded, mint = done); IBM Plex.
+   LAYOUT: one column, 680px max; sticky edition bar; cards stack. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2fb,#100d26);--card:light-dark(#fff,#1b1740);--ink:light-dark(#17142f,#eeeafd);
+--mute:light-dark(#5a5679,#a8a3c9);--line:light-dark(#dcd8ee,#2f2a5c);--amber:light-dark(#a35f00,#ffb547);--mint:light-dark(#127a56,#5fe0b0);
+--coral:light-dark(#b8322a,#ff7a6b);--fs:20px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px 80px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px 10px}
+header .row{max-width:680px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+h1{font-size:22px;line-height:1.1;margin:0;flex:1 1 auto}
+select,button,.btn{font:600 16px/1 "IBM Plex Sans",sans-serif;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
+select{flex:1 1 100%;max-width:100%}
+button,.btn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.primary,.btn.primary{background:var(--amber);border-color:var(--amber);color:#1a1200}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden;flex:1 1 100%}
+.meter i{display:block;height:100%;background:var(--mint);width:0;transition:width .3s}
+.sub{font-size:14px;color:var(--mute);flex:1 1 100%}
+.intro{margin:18px 0 8px;color:var(--mute)}
+.intro ol{margin:6px 0 0;padding-left:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:16px 0;overflow:hidden}
+.slate{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.slate .id{font:500 13px "IBM Plex Mono",monospace;color:var(--mute)}
+.slate .lab{font-weight:700;flex:1 1 auto}
+.slate .est{font-size:13px;color:var(--mute)}
+.state{font-size:14px;font-weight:600;border-radius:999px;padding:3px 10px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.state.done{color:var(--mint);border-color:var(--mint)}
+.state.busy{color:var(--amber);border-color:var(--amber)}
+.state.err{color:var(--coral);border-color:var(--coral)}
+.script{padding:14px 16px 6px;font-size:var(--fs);line-height:1.5}
+.script p{margin:0 0 .65em}
+.acts{display:flex;gap:10px;flex-wrap:wrap;padding:8px 16px 16px;align-items:center}
+.acts .info{font-size:14px;color:var(--mute);flex:1 1 100%}
+.acts .err{color:var(--coral)}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.prog{height:4px;background:var(--line);border-radius:2px;flex:1 1 100%;overflow:hidden;display:none}
+.prog i{display:block;height:100%;background:var(--amber);width:0}
+.all .script{font-size:16px;color:var(--mute)}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+.tools{display:flex;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style></head>
+<body>
+<header><div class="row">
+  <h1>Voiceover booth</h1>
+  <div class="tools"><button id="smaller" aria-label="Smaller script text">A−</button><button id="bigger" aria-label="Bigger script text">A+</button></div>
+  <select id="ed" aria-label="Edition"><option>Loading editions…</option></select>
+  <div class="meter" aria-hidden="true"><i id="bar"></i></div>
+  <div class="sub" id="sum">Connecting…</div>
+</div></header>
+<main class="wrap">
+  <details class="intro" id="how" open><summary><b>How to record</b></summary><ol>
+    <li>Open Voice Memos (iPhone) or Recorder (Android). Read one section's script below, start to finish. Pauses are fine.</li>
+    <li>Save it, then tap <b>Add take</b> on that section and pick the recording. Voice Memos: tap ⋯ › Save to Files first.</li>
+    <li>Tap <b>Convert &amp; upload</b>. The page converts it in real time (a 60 s take takes 60 s), so keep this screen open.</li>
+    <li>Flubbed a line? Record that section again and replace the take. Or read the whole script in one go with the first card.</li>
+    <li>When done, tell Claude: <b>“build the voiceover for this edition”</b>. The video re-times itself to your takes.</li>
+  </ol></details>
+  <div id="list"><div class="empty">Loading…</div></div>
+</main>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtT = s => { s = Math.round(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+let db = null, assets = null, editions = [], takes = {}, cur = null, unsubTakes = null;
+const busy = {};            // sectionId -> {pct, msg}
+const picked = {};          // sectionId -> File
+const errs = {};
+
+// text size, remembered on this phone only
+try { const f = localStorage.getItem('vo-fs'); if (f) document.documentElement.style.setProperty('--fs', f); } catch (e) {}
+const bump = d => { const cs = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs')) || 20;
+  const v = Math.max(16, Math.min(34, cs + d)) + 'px'; document.documentElement.style.setProperty('--fs', v);
+  try { localStorage.setItem('vo-fs', v); } catch (e) {} };
+$('#smaller').onclick = () => bump(-2); $('#bigger').onclick = () => bump(2);
+
+function sectionsWithAll(ed) {
+  const secs = (ed.sections || []);
+  const est = secs.reduce((a, s) => a + (+s.dur || 0), 0);
+  return [{ id: 'all', label: 'Whole script, one recording', all: true, dur: est,
+            lines: ['Optional. Read every section below, top to bottom, in one recording. A per-section take replaces its part.'] }, ...secs];
+}
+
+function render() {
+  const ed = editions.find(e => e.id === cur);
+  if (!ed) { $('#list').innerHTML = `<div class="empty">${editions.length ? 'Pick an edition.' : 'No scripts yet. Ask Claude to load an edition into the booth.'}</div>`; $('#sum').textContent = ''; return; }
+  const secs = ed.sections || [];
+  const have = secs.filter(s => takes[s.id]).length + (takes.all ? 0 : 0);
+  $('#bar').style.width = (secs.length ? 100 * have / secs.length : 0) + '%';
+  $('#sum').textContent = `${have} of ${secs.length} sections have a take` + (takes.all ? ' · whole-script take uploaded' : '') + (ed.window ? ' · ' + ed.window : '');
+  $('#list').innerHTML = sectionsWithAll(ed).map(s => {
+    const t = takes[s.id], b = busy[s.id], f = picked[s.id], e = errs[s.id];
+    const state = b ? `<span class="state busy">${esc(b.msg)}</span>` : e ? `<span class="state err">Failed</span>`
+      : t ? `<span class="state done">Take ${fmtT(t.dur)}</span>` : `<span class="state">No take</span>`;
+    return `<section class="card${s.all ? ' all' : ''}" id="c-${esc(s.id)}">
+      <div class="slate"><span class="id">${esc(s.id)}</span><span class="lab">${esc(s.label)}</span>
+        <span class="est">~${fmtT(s.dur)}</span>${state}</div>
+      <div class="script">${(s.lines || []).map(l => `<p>${esc(l)}</p>`).join('')}</div>
+      <div class="acts">
+        <label class="btn" for="f-${esc(s.id)}">${t ? 'Replace take' : 'Add take'}</label>
+        <input type="file" id="f-${esc(s.id)}" data-sec="${esc(s.id)}" accept="audio/*,video/*,.m4a,.mp3,.wav,.webm,.mp4,.mov,.aac,.ogg">
+        ${f && !b ? `<button class="primary" data-go="${esc(s.id)}">Convert &amp; upload</button>` : ''}
+        ${t && !b ? `<button data-play="${esc(s.id)}">Play take</button>` : ''}
+        <div class="prog" style="${b ? 'display:block' : ''}"><i style="width:${b ? b.pct : 0}%"></i></div>
+        <div class="info ${e ? 'err' : ''}">${e ? esc(e) : f && !b ? 'Picked: ' + esc(f.name) : t ? 'Uploaded ' + esc(new Date(t.at).toLocaleString()) : ''}</div>
+      </div></section>`;
+  }).join('');
+}
+
+// --- convert any recording to a small video file (the asset store takes video, not audio):
+// decode → play silently into MediaRecorder alongside a 64×64 black canvas track, at 1×.
+async function toVideo(file, onProg) {
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) throw new Error('This browser cannot convert recordings (no MediaRecorder).');
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AC();
+  await ctx.resume();
+  let buf;
+  try { buf = await ctx.decodeAudioData(await file.arrayBuffer()); }
+  catch (e) { ctx.close(); throw new Error('Could not read that file as audio. Try an m4a, mp3 or wav.'); }
+  const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+  const g = cv.getContext('2d');
+  const vs = cv.captureStream(10);
+  const dest = ctx.createMediaStreamDestination();
+  const src = ctx.createBufferSource(); src.buffer = buf; src.connect(dest);
+  const stream = new MediaStream([...vs.getVideoTracks(), ...dest.stream.getAudioTracks()]);
+  const mime = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4']
+    .find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+  const rec = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 128000, videoBitsPerSecond: 30000 }, mime ? { mimeType: mime } : {}));
+  const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  const stopped = new Promise(r => { rec.onstop = r; });
+  let raf = 0, n = 0;
+  const t0 = ctx.currentTime + 0.05;
+  const tick = () => { g.fillStyle = n++ % 2 ? '#000' : '#010101'; g.fillRect(0, 0, 64, 64);
+    onProg(Math.min(99, 100 * (ctx.currentTime - t0) / buf.duration)); raf = requestAnimationFrame(tick); };
+  rec.start(1000); tick(); src.start(t0);
+  await new Promise(r => { src.onended = r; });
+  await new Promise(r => setTimeout(r, 400));
+  rec.stop(); await stopped; cancelAnimationFrame(raf);
+  stream.getTracks().forEach(t => t.stop()); ctx.close();
+  const type = (rec.mimeType || mime || 'video/webm').split(';')[0];
+  return { blob: new Blob(chunks, { type }), dur: buf.duration, type };
+}
+
+async function go(sid) {
+  const f = picked[sid]; if (!f || !assets || !db) return;
+  delete errs[sid];
+  busy[sid] = { pct: 0, msg: 'Converting' }; render();
+  let last = 0;
+  try {
+    const { blob, dur, type } = await toVideo(f, p => { busy[sid].pct = p; if (p - last > 2) { last = p; const el = document.querySelector(`#c-${CSS.escape(sid)} .prog i`); if (el) el.style.width = p + '%'; } });
+    busy[sid] = { pct: 100, msg: 'Uploading' }; render();
+    if (blob.size > 20 * 1024 * 1024) throw new Error('Converted take is over 20 MB. Split it into shorter takes.');
+    const up = await assets.upload(blob);
+    const prev = takes[sid];
+    const key = `${cur}__${sid}`;
+    await db.doc('takes/' + key).set({ edition: cur, section: sid, asset: up.id, url: up.url, dur: Math.round(dur * 100) / 100,
+      bytes: up.sizeBytes || blob.size, type: up.contentType || type, source: f.name, at: Date.now() });
+    if (prev && prev.asset && prev.asset !== up.id) { try { await assets.delete(prev.asset); } catch (e) {} }
+    delete picked[sid];
+  } catch (e) {
+    errs[sid] = (e && e.message) || 'Upload failed. Try again.';
+  }
+  delete busy[sid]; render();
+}
+
+let player = null;
+function play(sid) {
+  const t = takes[sid]; if (!t) return;
+  if (player) { player.pause(); player = null; }
+  const url = String(t.url || '');
+  if (!url.startsWith('/_blob/')) return;
+  player = document.createElement('video'); player.src = url; player.playsInline = true;
+  player.play().catch(() => { errs[sid] = 'Playback was blocked. Tap Play again.'; render(); });
+}
+
+$('#list').addEventListener('change', e => {
+  const sid = e.target.dataset && e.target.dataset.sec; if (!sid || !e.target.files[0]) return;
+  picked[sid] = e.target.files[0]; delete errs[sid]; render();
+});
+$('#list').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.go) go(b.dataset.go);
+  if (b.dataset.play) play(b.dataset.play);
+});
+$('#ed').addEventListener('change', e => { pick(e.target.value); });
+
+function pick(id) {
+  cur = id; takes = {};
+  try { localStorage.setItem('vo-ed', id); } catch (e) {}
+  if (unsubTakes) unsubTakes();
+  unsubTakes = db.collection('takes').where('edition', '==', id).onSnapshot(snap => {
+    takes = {}; snap.docs.forEach(d => { const v = d.data(); if (v && v.section) takes[v.section] = v; }); render();
+  }, () => { $('#sum').textContent = 'Could not load takes.'; });
+  render();
+}
+
+(async () => {
+  const timer = setTimeout(() => { if (!editions.length) $('#sum').textContent = 'Still connecting… the booth needs you signed in to claude.ai.'; }, 10000);
+  db = await claude.use('db'); assets = await claude.use('assets');
+  if (!db) { clearTimeout(timer); $('#list').innerHTML = '<div class="empty">The booth needs you signed in to claude.ai.</div>'; $('#sum').textContent = ''; return; }
+  if (!assets) $('#sum').textContent = 'Uploads are off in this view (editors only).';
+  db.collection('editions').onSnapshot(snap => {
+    clearTimeout(timer);
+    editions = snap.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((a, b) => String(b.date || b.id).localeCompare(String(a.date || a.id)));
+    $('#ed').innerHTML = editions.map(e => `<option value="${esc(e.id)}">${esc(e.title || e.id)}</option>`).join('') || '<option>No editions yet</option>';
+    let want = null; try { want = localStorage.getItem('vo-ed'); } catch (e) {}
+    const id = editions.some(e => e.id === cur) ? cur : editions.some(e => e.id === want) ? want : (editions[0] && editions[0].id);
+    if (id) { $('#ed').value = id; if (id !== cur) pick(id); else render(); } else render();
+  }, () => { clearTimeout(timer); $('#sum').textContent = 'Could not load editions.'; });
+})();
+}
+</script>
+</body></html>

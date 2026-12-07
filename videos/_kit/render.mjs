@@ -2,6 +2,7 @@
 //   node render.mjs stills <out_dir> <t1,t2,...>          global times (s) -> PNGs
 //   node render.mjs video <out.mp4> [from_s] [to_s] [fps]  frame range -> H.264
 //   node render.mjs info                                   prints section starts and total
+//   node render.mjs design                                 design sections + cues as JSON (for vo.py)
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { spawn } from 'node:child_process';
@@ -24,6 +25,11 @@ const total = await page.evaluate(() => EP_TOTAL);
 if (mode === 'info') {
   const starts = await page.evaluate(() => EP.sections.map(s => [s.id, +s.start.toFixed(2), s.dur]));
   console.log(JSON.stringify({ total, starts }));
+} else if (mode === 'design') {
+  // design-time sections + caption cues (ignores any voiceover), for vo.py
+  const secs = await page.evaluate(() => EP.sections.map(s => ({ id: s.id, label: s.short || ({ cold: 'Cold open', outro: 'Outro', verdict: 'Verdict' })[s.id] || String(s.q || s.id).replace(/<[^>]+>/g, ''), dur: s.design.dur,
+    cues: s.design.cues.map(([t, x]) => [t, String(x).replace(/<[^>]+>/g, '')]) })));
+  console.log(JSON.stringify(secs));
 } else if (mode === 'stills') {
   mkdirSync(out, { recursive: true });
   for (const t of a3.split(',').map(Number)) {

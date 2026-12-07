@@ -3,3 +3,8 @@ __pycache__/
 .DS_Store
 .claude/last30days.env
 .env
+
+# Video binaries: daily renders and voice takes live on dated videos/YYYY-MM-DD branches (git add -f there)
+videos/*-roundup/renders/
+**/vo/takes/
+**/vo/mix.m4a
