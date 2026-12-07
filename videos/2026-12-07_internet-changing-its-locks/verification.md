@@ -29,5 +29,10 @@
 - NIST FIPS 203/204 URLs in publish.md: standard locations, not fetched this session
 - Which algorithm the AI labs weakened: **unknown to everyone outside the labs and government**. The episode says so
 
-## Encode check
-(filled in after render)
+## Encode check (done)
+- `renders/locks_1080p.mp4`: H.264 1920×1080, 30 fps, 443.13 s, **13,294 frames** (= 443.13 × 30, no dropped frames across the 4 render parts). Silent AAC track for player compatibility. 16.5 MB
+- `renders/locks_short_vertical.mp4`: H.264 1080×1920, 30 fps, 46.0 s. 1.6 MB
+- Frames pulled with `ffmpeg -ss` at 63.47 s (mid-crossfade), 110.97 / 111.03 / 222.03 / 333.03 s (part joins), 215 s and 440 s, plus 1 / 22 / 36 s of the short. All rendered correctly
+- Known cosmetic: during each 0.35 s crossfade, both section questions overlap briefly. In the short, the side crop removes the HUD wordmark
+- Render cost: ~4.5 min wall for the full episode on 4 vCPU (4 parallel Playwright workers)
+- Not checked: playback on a phone, YouTube's re-encode

@@ -13,11 +13,11 @@ FONT=/usr/share/fonts/opentype/inter/Inter-Bold.otf
 ffmpeg -loglevel error -y -ss 186.25 -t 46 -i "$R/locks_1080p.mp4" -filter_complex "
  [0:v]split[a][b];
  [a]scale=-2:1920,crop=1080:1920,boxblur=30:2,eq=brightness=-0.18[bg];
- [b]scale=1080:-2[fg];
+ [b]crop=1700:1080:110:0,scale=1080:-2[fg];
  [bg][fg]overlay=0:(H-h)/2,
- drawtext=fontfile=$FONT:text='YOUR BROWSER IS ALREADY':fontsize=74:fontcolor=white:x=(w-tw)/2:y=330,
- drawtext=fontfile=$FONT:text='POST-QUANTUM':fontsize=96:fontcolor=0xffb547:x=(w-tw)/2:y=430,
- drawtext=fontfile=$FONT:text='full episode on the channel':fontsize=48:fontcolor=0xb4b7e0:x=(w-tw)/2:y=1500[v]" \
+ drawtext=fontfile=$FONT:text='YOUR BROWSER IS ALREADY':fontsize=62:fontcolor=white:x=(w-tw)/2:y=420,
+ drawtext=fontfile=$FONT:text='POST-QUANTUM':fontsize=92:fontcolor=0xffb547:x=(w-tw)/2:y=500,
+ drawtext=fontfile=$FONT:text='full episode on the channel':fontsize=48:fontcolor=0xb4b7e0:x=(w-tw)/2:y=1440[v]" \
  -map "[v]" -map 0:a -c:v libx264 -crf 19 -preset medium -pix_fmt yuv420p -c:a aac -b:a 64k -movflags +faststart "$R/locks_short_vertical.tmp.mp4"
 mv "$R/locks_short_vertical.tmp.mp4" "$R/locks_short_vertical.mp4"
-ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of compact "$R/locks_1080p.mp4" "$R/locks_short_vertical.mp4"
+for f in "$R/locks_1080p.mp4" "$R/locks_short_vertical.mp4"; do ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of compact "$f"; done
