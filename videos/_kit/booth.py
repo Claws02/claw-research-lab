@@ -67,7 +67,7 @@ def publish(ed, booth):
     d = booth / 'editions' / eid
     d.mkdir(parents=True, exist_ok=True)
     sh('ffmpeg', '-y', '-loglevel', 'error', '-i', str(renders[0]), '-vf', 'scale=-2:720', '-c:v', 'libx264',
-       '-crf', '26', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-an', '-movflags', '+faststart', str(d / 'video.mp4'))
+       '-crf', '30', '-preset', 'slow', '-tune', 'stillimage', '-g', '90', '-keyint_min', '90', '-sc_threshold', '0', '-pix_fmt', 'yuv420p', '-an', '-movflags', '+faststart', str(d / 'video.mp4'))
     title = meta['title'] or eid
     ed_doc = dict(id=eid, title=title, date=date, window=meta.get('window', ''), video='video.mp4',
                   total=round(t, 2), sections=out)
