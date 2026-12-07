@@ -17,9 +17,12 @@ fi
 #    Run in parallel to stay under the 5-minute cache window.
 #    The installer sends GH_TOKEN/GITHUB_TOKEN when fetching its public catalog; a
 #    session-scoped token gets HTTP 404 there, so it runs without them (the catalog is public).
+#    Installer pinned to 0.1.26: 0.1.27 (npm latest since 2026-10-28) ships without its dist/
+#    build and fails every install with ERR_MODULE_NOT_FOUND. Re-test before unpinning.
+PP_INSTALLER="@mvanhorn/printing-press-library@0.1.26"
 pp_install() {
   env -u GH_TOKEN -u GITHUB_TOKEN timeout 150 \
-    npx -y @mvanhorn/printing-press-library install "$1" --cli-only >>"$LOG" 2>&1
+    npx -y "$PP_INSTALLER" install "$1" --cli-only >>"$LOG" 2>&1
 }
 (pip install --break-system-packages -q yt-dlp || pip install -q yt-dlp) >>"$LOG" 2>&1 &
 for cli in digg arxiv techmeme news-rss; do
