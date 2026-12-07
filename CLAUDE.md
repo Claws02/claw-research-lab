@@ -5,7 +5,8 @@ Caleb's research workspace. Runs in a Claude Code cloud session (started from th
 ## How a research request runs here
 
 1. **Scope** per the `claw-research-brief` skill (it loads automatically if enabled on claude.ai). Skip scoping if the request already states the deliverable and priorities.
-2. **Community-signal lane:** run `/last30days <topic>` (skill at `.claude/skills/last30days`). Use `--quick` for a fast pass, default otherwise. Use `--days=90` for slow-moving hardware topics where 30 days is too thin.
+2. **Community-signal lane:** run `/last30days <topic>` (skill at `.claude/skills/last30days`). Use default depth for briefs. `--quick` is a fast pass only: the engine caps it to 2 sources (usually Reddit + HN), so YouTube, GitHub, arXiv, Digg and News RSS never run. Use `--days=90` for slow-moving hardware topics where 30 days is too thin.
+   - In this cloud session, don't pass `--github-repo`/`--github-user`: per-repo GitHub API calls are refused by the session's repo-scoped GitHub proxy, and project mode replaces the topic search, which does work. See `briefs/_environment-health.md`.
 3. **Primary-source lane:** verify every load-bearing claim from the community lane against primary sources (vendor docs, standards, datasheets, release notes, papers) with web search/fetch.
 4. **Merge** into one Obsidian-ready note per the claw-research-brief format. Keep the two lanes distinguishable:
    - Community findings are labeled **[community]** with the engagement signal (e.g., "r/drones, 340 upvotes").
