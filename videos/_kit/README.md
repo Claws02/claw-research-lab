@@ -8,7 +8,7 @@ Deterministic HTML → MP4 pipeline. Every frame is `render(t)` on a page. Playw
 | `style.css`, `fonts/` | Look: indigo, IBM Plex (OFL). Amber = chosen/PQ, sky = data, coral = threat, mint = fix |
 | `roundup.js` | **Daily roundup template**: `window.EDITION` (stories.js) → sections |
 | `render.mjs` | `info` · `stills <dir> <t,…>` · `video <out.mp4> [from] [to]`. Page = `$PAGE` or `./index.html` |
-| `vo.py` + `vo-recorder/` | **Voiceover**: phone booth page → takes → video re-timed to the voice (below) |
+| `vo.py`, `booth.py` | **Voiceover**: publish to the phone booth → pull takes → video re-timed to the voice (below) |
 | `shorts.mjs` + `short-card.html` | Vertical shorts: animated **Part N** intro card (series, hook, title) → crossfade → segment with Part/series band |
 
 ## Daily roundup ("What's new in tech")
@@ -37,30 +37,41 @@ Deterministic HTML → MP4 pipeline. Every frame is `render(t)` on a page. Playw
 
 ## Voiceover: the video bends to the voice
 
-Caleb records on his phone, one take per section (or the whole script in one take). Each section then runs on the take's clock. Its length becomes the take's length, captions appear when each line is spoken, and every animation is time-warped so it lands on its line.
+Caleb narrates on his phone in the **booth**, a public GitHub Pages app at github.com/claws02/claw-voiceover-booth, cloned next to this repo as `../claw-voiceover-booth`.
+- He picks a section. Its clip plays muted, with the current script line shown big under it.
+- He talks along, plays the take back against the picture, and uploads it.
+- Each take is committed straight to this repo's **`vo-inbox`** branch at `vo-inbox/<edition-id>/<section>.<webm|m4a>`, using a fine-grained token stored only on his phone. Raw takes never touch the public repo.
 
-**Booth (phone):** the artifact "CLAW voiceover booth" (`vo-recorder/index.html`, slug `3fbf2335-4a05-4f83-aeb5-e62badc01fbd`). Artifact frames can't use the mic, so he records in Voice Memos or Recorder, then picks the file in the booth. The booth converts it in real time to a small WebM with a black video track (the asset store refuses audio-only files) and uploads it. Storage:
-- `editions/<id>` is the script `{title, date, window, folder, sections:[{id,label,dur,lines}]}`
-- `takes/<edition>__<section>` holds `{asset, url, dur, at}`
+The build then re-times each section to its take:
+- the section's length becomes the take's length;
+- captions appear when each line is spoken;
+- every animation is time-warped so it lands on its line.
 
-**Claude's steps:**
-1. **Load the script into the booth:** `python3 videos/_kit/vo.py script <edition>`, add `title`/`date`/`window`/`folder`, then `db_write` it to `editions/<edition-id>`. This needs the claude-artifacts tools, which scheduled runs don't have. Do it when Caleb asks.
-2. **Pull takes:** `db_list` the `takes` collection (filter by `edition`), then `read_asset` each `asset`. The file lands on disk at the path the tool prints. Copy it to `<edition>/vo/takes/<section>.webm` (`all.webm` for a whole-script take).
-3. **Build:** `python3 videos/_kit/vo.py build <edition> --render --shorts`. It:
-   - transcribes (faster-whisper base.en) and aligns words to cues;
-   - writes `vo/vo.js` and adds its script tag to `index.html`;
-   - mixes `vo/mix.m4a` (high-pass, compression, −16 LUFS);
-   - renders `renders/vo_1080p.mp4`, then the shorts with voice into `renders/shorts_vo/`.
+| Step | Command |
+|---|---|
+| Publish an edition to the booth (720p silent video + timed script) | `python3 videos/_kit/booth.py publish <edition>`, then commit and push `../claw-voiceover-booth` |
+| Pull Caleb's takes | `python3 videos/_kit/booth.py pull <edition>` (from `vo-inbox` into `<edition>/vo/takes/`) |
+| Build the voiced cut | `python3 videos/_kit/vo.py build <edition> --render --shorts` |
+| Keep it | Commit `vo/vo.js` to main. Put the voiced MP4s on the dated `videos/YYYY-MM-DD` branch (`git add -f`). |
+| Clear it from the booth | `python3 videos/_kit/booth.py retire <edition>`, then commit and push the booth |
+| Back to silent | `python3 videos/_kit/vo.py clear <edition>` |
 
-   The report prints each section's design vs. voice length and how many cues matched. About 1 min of transcription plus the usual render time.
-4. `vo.py clear <edition>` goes back to the silent, design-timed cut.
+What `vo.py build` does:
+- transcribes each take (faster-whisper base.en) and aligns its words to the caption cues;
+- writes `vo/vo.js` and adds its script tag to `index.html`;
+- mixes `vo/mix.m4a` (high-pass, compression, −16 LUFS);
+- renders `renders/vo_1080p.mp4`, then the shorts with voice into `renders/shorts_vo/`;
+- prints, per section, the design vs. voice length and how many cues matched.
+
+An `all.<ext>` take (the whole script in one file) also works; it's split per section by transcript.
 
 Notes:
 - Captions keep the script's wording; ad-libs are heard but not captioned.
 - A section without a take keeps design timing.
 - An episode keeps its page in `animations/`. Pass that folder as `<edition>`; renders go to the episode folder.
 - `shorts.json` parts map to body sections in order. Add `"section": "<id>"` to a part to override.
-- Takes and the mix are gitignored. Commit `vo/vo.js` to main, and the voiced MP4s with `git add -f` on the dated `videos/YYYY-MM-DD` branch.
+- `vo-inbox` never merges into main.
+- The older artifact booth (`vo-recorder/`, "CLAW voiceover booth" artifact) is superseded. It can't use the mic because artifact frames block it.
 
 ## Rules carried over
 - Never put an unverified number on screen as fact. "Reported" for [press]. Community lines are labeled "not verified".
