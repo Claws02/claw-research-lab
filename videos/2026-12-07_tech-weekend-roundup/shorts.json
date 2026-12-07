@@ -1,0 +1,57 @@
+{
+ "video": "renders/roundup_1080p.mp4",
+ "outDir": "renders/shorts",
+ "series": "What's New in Tech · The Weekend",
+ "cta": "full roundup on the channel",
+ "introSec": 4,
+ "parts": [
+  {
+   "n": 1,
+   "of": 6,
+   "title": "DoorDash breach: 274M emails",
+   "hook": "274 million email addresses. Here's what leaked, and what to do.",
+   "from": 16.3,
+   "to": 77.6
+  },
+  {
+   "n": 2,
+   "of": 6,
+   "title": "OpenAI stalls, AI chips slide",
+   "hook": "One report about OpenAI knocked AI chip stocks down hard.",
+   "from": 77.95,
+   "to": 141.25
+  },
+  {
+   "n": 3,
+   "of": 6,
+   "title": "ARC Prize grand prize won",
+   "hook": "A $275k AI reasoning prize finally got claimed, in the open.",
+   "from": 141.6,
+   "to": 202.9
+  },
+  {
+   "n": 4,
+   "of": 6,
+   "title": "Encryption scare, week two",
+   "hook": "The encryption scare kept moving this weekend. Two updates.",
+   "from": 203.25,
+   "to": 260.55
+  },
+  {
+   "n": 5,
+   "of": 6,
+   "title": "YouTube vs fully-AI music",
+   "hook": "YouTube just drew a line on AI-made music.",
+   "from": 260.9,
+   "to": 316.2
+  },
+  {
+   "n": 6,
+   "of": 6,
+   "title": "Wall Street goes 23/5",
+   "hook": "Wall Street now trades 23 hours a day. Night one was quiet.",
+   "from": 316.55,
+   "to": 371.85
+  }
+ ]
+}

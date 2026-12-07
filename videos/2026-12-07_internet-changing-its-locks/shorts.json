@@ -1,0 +1,89 @@
+{
+ "video": "renders/locks_1080p.mp4",
+ "outDir": "renders/shorts",
+ "series": "The Internet Is Changing Its Locks",
+ "cta": "full episode on the channel",
+ "introSec": 4,
+ "parts": [
+  {
+   "n": 1,
+   "of": 10,
+   "title": "Why does public-key crypto exist?",
+   "hook": "AI labs found cracks in internet encryption. First: how does it even work?",
+   "from": 26.0,
+   "to": 63.3
+  },
+  {
+   "n": 2,
+   "of": 10,
+   "title": "What actually happened?",
+   "hook": "AI labs, the NSA, Chrome and Firefox all moved in one week. Here's the timeline.",
+   "from": 63.65,
+   "to": 104.95
+  },
+  {
+   "n": 3,
+   "of": 10,
+   "title": "The 6 words you need",
+   "hook": "Every headline about the encryption scare uses these six words.",
+   "from": 105.3,
+   "to": 142.6
+  },
+  {
+   "n": 4,
+   "of": 10,
+   "title": "What does it mean to “break” crypto?",
+   "hook": "AI labs say they found weaknesses in internet crypto. What does that even mean?",
+   "from": 142.95,
+   "to": 186.25
+  },
+  {
+   "n": 5,
+   "of": 10,
+   "title": "Trace one HTTPS handshake",
+   "hook": "Your browser already speaks post-quantum. I traced one connection to prove it.",
+   "from": 186.6,
+   "to": 231.9
+  },
+  {
+   "n": 6,
+   "of": 10,
+   "title": "Which numbers actually matter?",
+   "hook": "Post-quantum encryption is shipping. The real cost isn't what you'd think.",
+   "from": 232.25,
+   "to": 267.55
+  },
+  {
+   "n": 7,
+   "of": 10,
+   "title": "How does it fail?",
+   "hook": "Encryption rarely fails loudly. It fails later. Here's how.",
+   "from": 267.9,
+   "to": 305.2
+  },
+  {
+   "n": 8,
+   "of": 10,
+   "title": "The hard part: certificates",
+   "hook": "The internet is switching to post-quantum locks. One part is much harder.",
+   "from": 305.55,
+   "to": 348.85
+  },
+  {
+   "n": 9,
+   "of": 10,
+   "title": "Myth or fact?",
+   "hook": "The encryption scare has the comments full of claims. Let's stamp them.",
+   "from": 349.2,
+   "to": 388.5
+  },
+  {
+   "n": 10,
+   "of": 10,
+   "title": "What do I do about it?",
+   "hook": "Big tech says change the locks. Four things you can actually do.",
+   "from": 388.85,
+   "to": 428.15
+  }
+ ]
+}

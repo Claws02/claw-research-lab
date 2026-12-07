@@ -19,6 +19,6 @@ All rung-2 visuals are one HTML timeline (`animations/`), rendered headlessly to
 | 9 | Myths | 4 stamped claim cards | 2 | §myths | Built, rendered |
 | 10 | What to do | Checklist + "predict, then run" lab | 2 + lab | `demos/README.md` Lab 4 | Animation rendered. **Lab UNTESTED** (needs OpenSSL ≥ 3.5) |
 | 11 | Verdict | Verdict + 3-line scorecard | 2 | §verdict | Built, rendered |
-| S | Short | 1080×1920, §5 with title band | 2 | `renders/locks_short_vertical.mp4` | Rendered |
+| S | Shorts | Parts 1–10, intro card + section, 1080×1920 | 2 | `renders/shorts/partNN.mp4` | Rendered |
 
 No section fell to rung 4.

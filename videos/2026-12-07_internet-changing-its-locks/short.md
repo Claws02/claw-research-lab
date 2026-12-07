@@ -1,13 +1,20 @@
-# 60 s vertical cut
+# Vertical shorts: Parts 1–10
 
-**File:** `renders/locks_short_vertical.mp4` (1080×1920, 30 fps, silent). Built from Section 5 of the long-form (the hybrid handshake + Demo 2), with a blurred fill, the 16:9 section in the middle band, a title on top, and "full episode on the channel" below.
+**Files:** `renders/shorts/part01.mp4` … `part10.mp4` (1080×1920, 30 fps, silent, 39–49 s each). Spec: `shorts.json`. Built with `videos/_kit/shorts.mjs`.
 
-| Time | SAY (your VO) | SHOW |
+Each short opens with a 4 s animated intro card: **PART N OF 10** → series title "The Internet Is Changing Its Locks" → a one-line hook that says what the topic is → the part's question. It then crossfades into that section. The section runs whole, under a Part/series band, with "full episode on the channel" below. Every section was written to stand alone (it opens on its own question and never says "as we saw"), so each short is a complete story.
+
+| Part | Title | Hook (on the intro card) |
 |---|---|---|
-| 0–2 s | **"Your browser is already post-quantum. Here's proof."** | Title band: "YOUR BROWSER IS ALREADY POST-QUANTUM" |
-| 2–25 s | It sends two keys in one hello: a classical one, 32 bytes, and a post-quantum ML-KEM key, 1,184 bytes. The server answers both. Each side hashes the two secrets into one session key. | Handshake diagram, byte chips count up |
-| 25–31 s | To read that traffic, an attacker has to break both. | "Break X25519 AND ML-KEM" card |
-| 31–44 s | I ran it with the real library: same key on both sides, in microseconds. | Demo 2 terminal replay |
-| 44–46 s | Takeaway: post-quantum key exchange is shipping now. Certificates are the slow part. Full breakdown on the channel. | TLS name + Firefox 52% line |
+| 1 | Why does public-key crypto exist? | AI labs found cracks in internet encryption. First: how does it even work? |
+| 2 | What actually happened? | AI labs, the NSA, Chrome and Firefox all moved in one week. Here's the timeline. |
+| 3 | The 6 words you need | Every headline about the encryption scare uses these six words. |
+| 4 | What does it mean to "break" crypto? | AI labs say they found weaknesses in internet crypto. What does that even mean? |
+| 5 | Trace one HTTPS handshake | Your browser already speaks post-quantum. I traced one connection to prove it. |
+| 6 | Which numbers actually matter? | Post-quantum encryption is shipping. The real cost isn't what you'd think. |
+| 7 | How does it fail? | Encryption rarely fails loudly. It fails later. Here's how. |
+| 8 | The hard part: certificates | The internet is switching to post-quantum locks. One part is much harder. |
+| 9 | Myth or fact? | The encryption scare has the comments full of claims. Let's stamp them. |
+| 10 | What do I do about it? | Big tech says change the locks. Four things you can actually do. |
 
-Hook ≤ 2 s ✓ · one demo ✓ · one takeaway ✓. Runtime 46 s, under 60 s.
+Full-episode vertical: not made. Ask and it's one `shorts.mjs` run with a single part spanning the whole video.
