@@ -1,0 +1,10 @@
+n bits |   trial division |  Pollard rho
+------------------------------------------
+    24 |         0.0001 s |     0.0000 s
+    32 |         0.0016 s |     0.0001 s
+    40 |         0.0292 s |     0.0003 s
+    48 |         0.4195 s |     0.0006 s
+    56 |         7.2712 s |     0.0076 s
+    64 |   > 20 s (gave up) |     0.0360 s
+
+Same numbers, same laptop. Only the algorithm changed.

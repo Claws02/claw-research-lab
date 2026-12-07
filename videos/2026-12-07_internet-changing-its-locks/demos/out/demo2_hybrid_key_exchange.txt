@@ -1,0 +1,12 @@
+cryptography 50.0.1
+
+scheme                   browser->server  server->browser  time/exchange
+X25519                              32 B             32 B         137 us
+ML-KEM-768                        1184 B           1088 B         205 us
+Hybrid X25519MLKEM768             1216 B           1120 B         342 us
+
+X25519 secret   : 4a616a33580c8bb6f310e9370d280b8f...
+ML-KEM secret   : 86150ccfe970a001d8859ec917d6c417...
+hybrid session  : 97900bb0b5cadb57bf4079f7966943c5...  (needs BOTH to recompute)
+
+PQ costs ~36x the bytes; compute is still microseconds.

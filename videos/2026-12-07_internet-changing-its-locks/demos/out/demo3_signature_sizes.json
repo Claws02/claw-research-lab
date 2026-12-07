@@ -1,0 +1,38 @@
+[
+ {
+  "alg": "ECDSA P-256",
+  "pub": 65,
+  "sig": 64,
+  "handshake_est": 450
+ },
+ {
+  "alg": "ECDSA P-384",
+  "pub": 97,
+  "sig": 96,
+  "handshake_est": 674
+ },
+ {
+  "alg": "Ed25519",
+  "pub": 32,
+  "sig": 64,
+  "handshake_est": 384
+ },
+ {
+  "alg": "RSA-2048",
+  "pub": 256,
+  "sig": 256,
+  "handshake_est": 1792
+ },
+ {
+  "alg": "ML-DSA-44",
+  "pub": 1312,
+  "sig": 2420,
+  "handshake_est": 14724
+ },
+ {
+  "alg": "ML-DSA-65",
+  "pub": 1952,
+  "sig": 3309,
+  "handshake_est": 20449
+ }
+]

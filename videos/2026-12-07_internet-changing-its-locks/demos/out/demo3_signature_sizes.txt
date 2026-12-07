@@ -1,0 +1,10 @@
+algorithm      public key  signature   ~auth bytes/handshake
+ECDSA P-256          65 B       64 B                   450 B
+ECDSA P-384          97 B       96 B                   674 B
+Ed25519              32 B       64 B                   384 B
+RSA-2048            256 B      256 B                 1,792 B
+ML-DSA-44          1312 B     2420 B                14,724 B
+ML-DSA-65          1952 B     3309 B                20,449 B
+
+Swapping P-256 for ML-DSA-44 everywhere: ~33x more auth bytes (450 B -> 14,724 B). RSA-2048 pub key = 256 B modulus (DER adds ~14 B).
+That growth is why Chrome and Mozilla point to Merkle Tree Certificates.
