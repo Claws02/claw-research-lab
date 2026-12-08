@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>What's new in tech: Dec 8</title>
+<link rel="stylesheet" href="../_kit/style.css"></head>
+<body><div id="root"></div><div id="hud">CL<b>A</b>W</div><div id="cap"></div>
+<script src="stories.js"></script><script src="../_kit/roundup.js"></script><script src="../_kit/engine.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+if (!navigator.webdriver) {
+  if (q.has('t')) render(+q.get('t'));
+  else { const s = performance.now(); (function loop(){ render(((performance.now()-s)/1000) % EP_TOTAL); requestAnimationFrame(loop); })(); }
+}
+</script></body></html>

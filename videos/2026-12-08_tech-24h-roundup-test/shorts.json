@@ -1,0 +1,49 @@
+{
+ "video": "renders/roundup_1080p.mp4",
+ "outDir": "renders/shorts",
+ "series": "What's New in Tech · Dec 8",
+ "cta": "full roundup on the channel",
+ "introSec": 4,
+ "parts": [
+  {
+   "n": 1,
+   "of": 5,
+   "title": "HashiCorp CI systems hit",
+   "hook": "HashiCorp found malicious activity in its build systems. Pause auto-upgrades.",
+   "from": 15.0,
+   "to": 74.3
+  },
+  {
+   "n": 2,
+   "of": 5,
+   "title": "Ivanti ITSM: CVSS 10 flaw",
+   "hook": "Ivanti patched a maximum-severity flaw: remote code execution, no login.",
+   "from": 74.65,
+   "to": 131.95
+  },
+  {
+   "n": 3,
+   "of": 5,
+   "title": "EU names AWS, Azure gatekeepers",
+   "hook": "The EU just named AWS and Azure its first cloud gatekeepers.",
+   "from": 132.3,
+   "to": 189.6
+  },
+  {
+   "n": 4,
+   "of": 5,
+   "title": "Google ships Nano Banana 3",
+   "hook": "Google's new image model splits any picture into editable layers.",
+   "from": 189.95,
+   "to": 247.25
+  },
+  {
+   "n": 5,
+   "of": 5,
+   "title": "LibreOffice hits record downloads",
+   "hook": "LibreOffice downloads are up 61.6% in a year, the Foundation says.",
+   "from": 247.6,
+   "to": 300.9
+  }
+ ]
+}
