@@ -371,6 +371,8 @@ def main():
     ap.add_argument("--date"); ap.add_argument("--no-net", action="store_true")
     ap.add_argument("--text-ref"); ap.add_argument("--video-ref"); ap.add_argument("--booth-ref")
     ap.add_argument("--booth", default=os.path.join(REPO, "..", "claw-voiceover-booth")); ap.add_argument("--no-booth", action="store_true")
+    ap.add_argument("--verdict", action="store_true",
+                    help="also write <edition>/check.md: first line 'pass' or 'fail: <n> fail', then every non-PASS line")
     args = ap.parse_args()
     ed = os.path.abspath(args.edition)
     stages = ["text", "layout", "render"] if args.stage == "all" else [args.stage]
@@ -386,6 +388,14 @@ def main():
     fails = sum(1 for r in results if r[0] == "FAIL"); warns = sum(1 for r in results if r[0] == "WARN")
     passes = sum(1 for r in results if r[0] == "PASS")
     print(f"\n{'FAILED' if fails else 'PASSED'}: {passes} pass, {warns} warn, {fails} fail")
+    if args.verdict:
+        # Status on disk: anyone (phone, GitHub, a later session) can read the gate result from the edition folder.
+        lines = [f"fail: {fails} fail" if fails else "pass", "",
+                 f"`check_edition.py {args.stage}` · {dt.datetime.now(ZoneInfo('America/New_York')):%Y-%m-%d %H:%M %Z} · "
+                 f"{passes} pass, {warns} warn, {fails} fail", ""]
+        lines += [f"- {lvl} {name}: {msg}" for lvl, name, msg in results if lvl != "PASS"] or ["- no FAIL or WARN lines"]
+        with open(os.path.join(ed, "check.md"), "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
     sys.exit(1 if fails else 0)
 
 if __name__ == "__main__":

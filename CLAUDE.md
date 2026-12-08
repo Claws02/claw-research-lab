@@ -2,6 +2,20 @@
 
 Caleb's research workspace. Runs in a Claude Code cloud session (started from the Claude mobile app) so the last30days engine can reach Reddit, Hacker News, GitHub, arXiv, YouTube and the rest. Chat sessions can't reach those sources; this repo exists for that reason.
 
+## Route by task
+
+| Task | Go to | Output lands in |
+|---|---|---|
+| Research a topic | the steps below | `briefs/` |
+| Daily "What's new in tech" roundup (scheduled or by hand) | `prompts/daily-tech-roundup-runbook.md`; by hand: `prompts/daily-tech-roundup.md` | `briefs/`, `videos/YYYY-MM-DD_tech-*-roundup/` |
+| Turn a brief into an explainer episode | `prompts/video-episode.md` | `videos/YYYY-MM-DD_<slug>/` |
+| Video kit, gates, voiceover booth | `videos/_kit/README.md` | |
+| Other research templates | `prompts/README.md` | |
+| Environment, engine pin, source health | `setup/`, `UPSTREAM.md`, `briefs/_environment-health.md` | |
+| Restructure this repo or map another one | `.claude/skills/icm-architect/` (ICM method) | |
+
+Status lives on disk: an edition passed its gates if its `check.md` starts with `pass`. The rules below stay in this file on purpose, not on a separate shelf: the weekday scheduled task points here for the employer line.
+
 ## How a research request runs here
 
 1. **Scope** per the `claw-research-brief` skill (it loads automatically if enabled on claude.ai). Skip scoping if the request already states the deliverable and priorities.
