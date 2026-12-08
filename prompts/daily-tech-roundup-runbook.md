@@ -98,9 +98,11 @@ If a render part fails, re-run `render_all.sh` once. If it fails again, stop her
 ## 8. Final full gate
 
 ```bash
-python3 videos/_kit/check_edition.py all $NEW
+python3 videos/_kit/check_edition.py all $NEW --verdict
 ```
-All three stages must pass in one run. If you changed anything after rendering (any file in `$NEW`), re-render first.
+All three stages must pass in one run. If you changed anything after rendering (any file in `$NEW` other than `check.md`), re-render first.
+
+`--verdict` writes `$NEW/check.md` (first line `pass` or `fail: <n> fail`). It's committed with the edition in step 9, on whichever branch the run ends on, so the result is readable from the folder itself. Don't edit it by hand, and don't pass `--verdict` to `placement`: that would change a pushed file after the push.
 
 ## 9. Publish
 
@@ -131,7 +133,7 @@ python3 videos/_kit/check_edition.py placement $NEW --text-ref origin/test/round
 
 ## 10. Failure path
 
-If any gate still fails after its round limit, or the render fails twice: **publish nothing to main, `videos/*` or the booth.** Push everything you have (text plus any renders, `git add -f`) to `review/roundup-<D>`, and put the checker's FAIL lines in the summary.
+If any gate still fails after its round limit, or the render fails twice: **publish nothing to main, `videos/*` or the booth.** First re-run the failing stage with `--verdict` (e.g. `check_edition.py text $NEW --verdict`) so `$NEW/check.md` records why. Then push everything you have (text plus any renders, `git add -f`) to `review/roundup-<D>`, and put the checker's FAIL lines in the summary.
 
 ## 11. Final summary (the message Caleb gets)
 
