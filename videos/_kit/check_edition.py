@@ -77,7 +77,7 @@ def stage_text(ed, args):
     want = dt.date.fromisoformat(args.date) if args.date else dt.datetime.now(ZoneInfo("America/New_York")).date()
     ok("edition date is today (ET)", date == want, f"folder says {date}, today is {want}")
 
-    brief = os.path.join(REPO, "briefs", re.sub(r"-roundup-[a-z0-9-]+$", "-roundup", name) + ".md")
+    brief = os.path.join(REPO, "briefs", name + ".md")   # a -test edition has its own -test brief
     files = {f: os.path.join(ed, f) for f in ["index.html", "stories.js", "shorts.json", "script.md", "publish.md", "verification.md"]}
     files["brief"] = brief
     for k, p in files.items():
@@ -331,7 +331,7 @@ def stage_placement(ed, args):
     sh(["git", "fetch", "-q", "origin"], cwd=REPO)
     text_ref = args.text_ref or "origin/main"
     video_ref = args.video_ref or f"origin/videos/{date}"
-    brief = f"briefs/{re.sub(r'-roundup-[a-z0-9-]+$', '-roundup', name)}.md"
+    brief = f"briefs/{name}.md"
     for f in ["stories.js", "index.html", "shorts.json", "script.md", "publish.md", "verification.md"]:
         rc, _, _ = sh(["git", "cat-file", "-e", f"{text_ref}:{rel}/{f}"], cwd=REPO)
         ok(f"{text_ref} has {f}", rc == 0, "not pushed")

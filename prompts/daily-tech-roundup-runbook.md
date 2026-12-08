@@ -53,7 +53,7 @@ For each story, open its sources with WebFetch (or web-fetch agent) and record:
 
 Brief format: copy the newest `briefs/*_tech-*-roundup.md`. It has frontmatter (`title`, `date`, `window`, `tags`, `deliverable`, `rigor`), a window stamp, one `## N. <title>` section per story, a `## Cut / not used` section listing what you dropped and why, and a `<sub>` footer naming the sources that ran (HN, which outlets, which primaries) and what wasn't verified.
 
-**TEST:** the edition folder gets a `-test` suffix: `videos/YYYY-MM-DD_tech-<kind>-roundup-test`. The brief keeps the normal name.
+**TEST:** the edition folder and the brief both get a `-test` suffix: `videos/YYYY-MM-DD_tech-<kind>-roundup-test` and `briefs/YYYY-MM-DD_tech-<kind>-roundup-test.md`.
 
 ## 4. Build the edition text
 
