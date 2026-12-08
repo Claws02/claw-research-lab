@@ -41,7 +41,7 @@ window.EDITION = {
     why: { t: 26, text: 'Investors had priced in Musk\'s companies combining. That bet unwound in one session.' },
     watch: { t: 38, text: 'Both committees are dissolved, so there\'s no formal path back. Analysts split on whether it returns.' },
     label: '[fact] Tesla SEC filing · [press] market moves, analyst views · not investment advice',
-    source: 'cnbc.com · cbsnews.com · fortune.com',
+    source: 'cnbc.com · cbsnews.com',
     cues: [[0.4, 'Story two: Tesla and SpaceX *ended their merger talks*.'],
            [6, 'A Tesla filing says the two special committees *couldn\'t agree* on valuation and terms.'],
            [12, 'Tesla stock fell about *10%* on Monday, reports say.'],
