@@ -9,9 +9,13 @@ Deterministic HTML → MP4 pipeline. Every frame is `render(t)` on a page. Playw
 | `roundup.js` | **Daily roundup template**: `window.EDITION` (stories.js) → sections |
 | `render.mjs` | `info` · `stills <dir> <t,…>` · `video <out.mp4> [from] [to]`. Page = `$PAGE` or `./index.html` |
 | `vo.py`, `booth.py` | **Voiceover**: publish to the phone booth → pull takes → video re-timed to the voice (below) |
+| `check_edition.py` + `check_layout.mjs` | **Gate**: `text` · `layout` (every frame: overlap/overflow/page errors + contact sheet) · `render` · `placement` · `all`. Scheduled runs must pass it |
+| `render_all.sh` | 1080p (4 parts + silent audio) then shorts, one command |
 | `shorts.mjs` + `short-card.html` | Vertical shorts: animated **Part N** intro card (series, hook, title) → crossfade → segment with Part/series band |
 
 ## Daily roundup ("What's new in tech")
+
+The scheduled run follows [`prompts/daily-tech-roundup-runbook.md`](../../prompts/daily-tech-roundup-runbook.md); the steps below are the short version.
 
 1. **Window:** last 24 h. Widen to 48–72 h on weekends, or when fewer than 4 solid stories turn up. Say so on screen (`window`, `windowSay`). Monday = "the weekend".
 2. **Research (light):** news scan → 4–6 stories → one primary source per story where one exists → HN reaction for the top 1–2 (HN Algolia API works from the cloud session). Brief → `briefs/YYYY-MM-DD_tech-<window>-roundup.md`. Keep labels: [fact] / [press] / [community].
