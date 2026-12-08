@@ -17,7 +17,9 @@ section's caption cues → write vo/vo.js (per-section dur, spoken-time captions
 time warp so every animation lands on its line) → mix vo/mix.m4a placed at the new
 section starts. --render renders renders/vo_1080p.mp4 with the voice. --shorts re-cuts
 shorts.json's parts against the new timing into renders/shorts_vo/ with audio.
-Captions keep the script's wording; ad-libs are spoken but not captioned.
+Each take is cleaned first (vo/clean/): flubbed attempts cut using the booth's "Again" taps
+(<section>.json beside the take), long pauses tightened, high-pass + light denoise. Captions are
+rewritten to what was actually said (--captions script keeps the script's wording).
 """
 import argparse, json, os, re, shutil, subprocess, sys, tempfile
 from difflib import SequenceMatcher
@@ -64,13 +66,18 @@ def transcribe(src, prompt, model_name):
         pcm = np.frombuffer(wav.read_bytes(), np.int16).astype(np.float32) / 32768.0
         segs, _ = _model.transcribe(pcm, language='en', word_timestamps=True, beam_size=5,
                                     initial_prompt=prompt[-800:], condition_on_previous_text=True)
-        words = []
+        words, raw = [], []
         for s in segs:
             for w in s.words or []:
+                raw.append((w.word, w.start, w.end))      # keeps whisper's leading space: join with ''
                 for k in toks(w.word):
-                    words.append((k, w.start, w.end))
+                    words.append((k, w.start, w.end, len(raw) - 1))
     _voiced[str(src)] = voiced_frames(pcm)
+    _raw[str(src)] = raw
     return words
+
+
+_raw = {}
 
 
 _voiced = {}
@@ -100,9 +107,9 @@ def refine(src, s0, s1, hop=0.02):
 
 
 def align(script_words, words):
-    """script_words: [(token, cue_or_section_index)], words: [(token, start, end)].
+    """script_words: [(token, cue_or_section_index)], words: [(token, start, end, raw_index)].
     Returns {script_index: word_index} for matched tokens."""
-    sm = SequenceMatcher(None, [t for t, _ in script_words], [t for t, _, _ in words], autojunk=False)
+    sm = SequenceMatcher(None, [t for t, _ in script_words], [w[0] for w in words], autojunk=False)
     m = {}
     for b in sm.get_matching_blocks():
         for k in range(b.size):
@@ -138,6 +145,67 @@ def cue_times(cues, words, s0):
     return out
 
 
+# ---------------------------------------------------------------- cleaning
+def clean_take(src, out, marks=None, keep_pauses=False, sr=48000):
+    """Make a take sound continuous before anything else reads it:
+    - cut each flubbed attempt: the booth logs taps as {t, line, kind}; an 'again' at t on line k
+      removes audio from where that attempt of line k began to t;
+    - shorten pauses longer than 0.7 s to 0.4 s (unless keep_pauses);
+    - high-pass, gentle denoise. Writes a 48 kHz mono WAV and returns the cut list."""
+    import numpy as np
+    pcm = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', str(src), '-vn', '-ac', '1', '-ar', str(sr), '-f', 's16le', '-'],
+                                       check=True, capture_output=True).stdout, np.int16).astype(np.float32) / 32768
+    cuts, began, cur = [], 0.0, 0
+    for m in (marks or []):
+        k, t = int(m.get('line', 0)), float(m.get('t', 0))
+        if m.get('kind') == 'next':
+            cur, began = k + 1, t
+        elif m.get('kind') == 'again':
+            if t - began > 0.3:
+                cuts.append((began, t))
+            cur, began = k, t
+    keep = np.ones(len(pcm), bool)
+    for a, b in cuts:
+        keep[int(a * sr):int(b * sr)] = False
+    if not keep_pauses:
+        hop = int(sr * 0.02)
+        fr = pcm[:len(pcm) // hop * hop].reshape(-1, hop)
+        rms = np.sqrt((fr ** 2).mean(axis=1) + 1e-12)
+        thr = max(np.percentile(rms, 15) * 3, rms.max() * 0.03)
+        quiet = rms < thr
+        i = 0
+        while i < len(quiet):
+            if quiet[i]:
+                j = i
+                while j < len(quiet) and quiet[j]:
+                    j += 1
+                if (j - i) * 0.02 > 0.7 and i > 0 and j < len(quiet):       # interior pauses only
+                    a, b = (i * hop) + int(0.2 * sr), (j * hop) - int(0.2 * sr)
+                    keep[a:b] = False
+                i = j
+            else:
+                i += 1
+    # join the kept runs with 10 ms crossfades so cuts don't click
+    runs, x = [], np.flatnonzero(np.diff(np.concatenate([[0], keep.astype(np.int8), [0]])))
+    for a, b in zip(x[::2], x[1::2]):
+        runs.append(pcm[a:b])
+    f = int(sr * 0.01)
+    y = runs[0] if runs else pcm[:0]
+    for r in runs[1:]:
+        if len(y) > f and len(r) > f:
+            ramp = np.linspace(0, 1, f, dtype=np.float32)
+            y = np.concatenate([y[:-f], y[-f:] * (1 - ramp) + r[:f] * ramp, r[f:]])
+        else:
+            y = np.concatenate([y, r])
+    out.parent.mkdir(parents=True, exist_ok=True)
+    raw = out.with_suffix('.raw.wav')
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(sr), '-ac', '1', '-i', '-',
+                    str(raw)], input=(np.clip(y, -1, 1) * 32767).astype(np.int16).tobytes(), check=True)
+    sh('ffmpeg', '-y', '-loglevel', 'error', '-i', str(raw), '-af', 'highpass=f=80,afftdn=nf=-28', str(out))
+    raw.unlink()
+    return cuts, len(pcm) / sr, len(y) / sr
+
+
 # ---------------------------------------------------------------- takes
 def find_takes(ed, sections):
     td = ed / 'vo' / 'takes'
@@ -149,8 +217,22 @@ def find_takes(ed, sections):
     return files
 
 
+def clean_all(ed, files, keep_pauses):
+    cleaned = {}
+    for sid, src in files.items():
+        mp = src.with_suffix('.json')
+        marks = json.loads(mp.read_text()).get('marks', []) if mp.exists() else []
+        out = ed / 'vo' / 'clean' / f'{sid}.wav'
+        cuts, d0, d1 = clean_take(src, out, marks, keep_pauses)
+        note = f'{len(cuts)} retake(s) cut, ' if cuts else ''
+        print(f'  {src.name:18} {d0:6.1f} s → {d1:6.1f} s ({note}pauses tightened)' if not keep_pauses else
+              f'  {src.name:18} {d0:6.1f} s → {d1:6.1f} s ({note}pauses kept)')
+        cleaned[sid] = out
+    return cleaned
+
+
 def section_takes(ed, sections, files, model):
-    """→ {section_id: dict(src, s0, s1, words)} with times on the source file's clock."""
+    """→ {section_id: dict(src, s0, s1, words, raw)} with times on the (cleaned) source file's clock."""
     takes = {}
     if 'all' in files:
         src = files['all']
@@ -171,7 +253,7 @@ def section_takes(ed, sections, files, model):
             ws = words[lo:max(hi + 1, min(nxt, hi + 4))]
             if ws:
                 a0, a1 = refine(src, ws[0][1], ws[-1][2])
-                takes[sections[si]['id']] = dict(src=src, s0=a0, s1=a1, words=ws)
+                takes[sections[si]['id']] = dict(src=src, s0=a0, s1=a1, words=ws, raw=_raw[str(src)])
         missing = [s['id'] for i, s in enumerate(sections) if i not in spans and s['id'] not in files]
         if missing:
             print(f'  all.{src.suffix[1:]}: no speech matched for {missing}', file=sys.stderr)
@@ -183,11 +265,55 @@ def section_takes(ed, sections, files, model):
         if not words:
             print(f'  {src.name}: no speech found, skipped', file=sys.stderr); continue
         a0, a1 = refine(src, words[0][1], words[-1][2])
-        takes[sid] = dict(src=src, s0=a0, s1=a1, words=words)
+        takes[sid] = dict(src=src, s0=a0, s1=a1, words=words, raw=_raw[str(src)])
     return takes
 
 
-def plan(sections, takes):
+def spoken_cues(cues, words, raw, s0, s1):
+    """Captions rewritten to what was actually said: each cue's text becomes the transcript words
+    from where that cue's line starts to where the next one starts. A script *highlight* is kept when
+    the same words were spoken. Over-long captions are split at the word nearest their middle.
+    Returns [(take_time, text)]."""
+    if not words:
+        return None
+    sw = [(t, i) for i, (_, txt) in enumerate(cues) for t in toks(txt)]
+    m = align(sw, words)
+    starts = []                                         # transcript token index where each cue starts
+    for ci in range(len(cues)):
+        cand = [m[si] for si, (_, c) in enumerate(sw) if c == ci and si in m]
+        starts.append(min(cand) if cand else None)
+    starts[0] = 0
+    for i in range(1, len(starts)):                      # monotonic; unknown → no new caption there
+        if starts[i] is not None and starts[i] <= max(x for x in starts[:i] if x is not None):
+            starts[i] = None
+    keep = [(i, st) for i, st in enumerate(starts) if st is not None]
+    out = []
+    for n, (ci, st) in enumerate(keep):
+        en = keep[n + 1][1] if n + 1 < len(keep) else len(words)
+        r0, r1 = words[st][3], (words[en][3] if en < len(words) else words[-1][3] + 1)
+        seg = [w for w in raw[r0:r1] if w[0].strip()]
+        if not seg:
+            continue
+        hl = re.findall(r'\*([^*]+)\*', cues[ci][1])
+        def fmt(ws):
+            txt = re.sub(r'\s+', ' ', ''.join(w[0] for w in ws)).strip()
+            for h in hl:
+                j = txt.lower().find(plain(h).lower())
+                if j >= 0:
+                    txt = txt[:j] + '*' + txt[j:j + len(plain(h))] + '*' + txt[j + len(plain(h)):]
+                    break
+            return txt
+        if len(fmt(seg)) > 115 and len(seg) > 6:
+            mid = len(seg) // 2
+            out += [(seg[0][1], fmt(seg[:mid])), (seg[mid][1], fmt(seg[mid:]))]
+        else:
+            out.append((seg[0][1], fmt(seg)))
+    if out:
+        out[0] = (s0, out[0][1])
+    return out
+
+
+def plan(sections, takes, captions='spoken'):
     vo, report = {}, []
     last = sections[-1]['id']
     for s in sections:
@@ -208,6 +334,10 @@ def plan(sections, takes):
                 f = (dts[i] - lo[0]) / max(1e-6, hi[0] - lo[0])
                 real[i] = round(lo[1] + f * (hi[1] - lo[1]), 2)
         cues = [[r, txt] for r, (_, txt) in zip(real, s['cues'])]
+        if captions == 'spoken':
+            sc = spoken_cues(s['cues'], tk['words'], tk['raw'], s0, s1)
+            if sc:
+                cues = [[round(max(0.05, LEAD + (t - s0) - 0.1), 2), txt] for t, txt in sc]
         warp = [[0, 0]]
         for r, d in zip(real, dts):
             if r > warp[-1][0] + 0.05 and d > warp[-1][1] + 0.05:
@@ -216,7 +346,7 @@ def plan(sections, takes):
             warp.append([dur, s['dur']])
         matched = sum(t is not None for t in ct)
         vo[s['id']] = dict(dur=dur, cues=cues, warp=warp,
-                           take=dict(file=tk['src'].name, start=round(s0, 3), end=round(s1, 3)))
+                           take=dict(file=os.path.relpath(tk['src'], tk['src'].parents[2]), start=round(s0, 3), end=round(s1, 3)))
         report.append((s['id'], s['dur'], dur, f'{matched}/{len(ct)} cues matched'))
     return vo, report
 
@@ -247,7 +377,7 @@ def mix(ed, vo, total):
         a = max(0.0, tk['start'] - 0.12)
         b = tk['end'] + 0.3
         at = starts[sid] + LEAD - (tk['start'] - a)
-        ins += ['-ss', f'{a:.3f}', '-t', f'{b - a:.3f}', '-i', str(ed / 'vo' / 'takes' / tk['file'])]
+        ins += ['-ss', f'{a:.3f}', '-t', f'{b - a:.3f}', '-i', str(ed / tk['file'])]
         n = len(flt)
         ms = int(round(at * 1000))
         flt.append(f'[{n}:a]aresample=48000,aformat=channel_layouts=mono,highpass=f=80,'
@@ -304,6 +434,9 @@ def main():
     ap.add_argument('--shorts', action='store_true')
     ap.add_argument('--model', default='base.en')
     ap.add_argument('--out', default='renders/vo_1080p.mp4')
+    ap.add_argument('--captions', choices=['spoken', 'script'], default='spoken',
+                    help='spoken: captions show what was actually said (default); script: keep the script wording')
+    ap.add_argument('--keep-pauses', action='store_true', help="don't tighten long pauses")
     a = ap.parse_args()
     ed = Path(a.edition).resolve()
 
@@ -320,9 +453,11 @@ def main():
     files = find_takes(ed, sections)
     if not files:
         sys.exit(f'no takes in {ed / "vo" / "takes"}')
+    print('cleaning takes …', flush=True)
+    cleaned = clean_all(ed, files, a.keep_pauses)
     print(f'transcribing {len(files)} take(s) with {a.model} …', flush=True)
-    takes = section_takes(ed, sections, files, a.model)
-    vo, report = plan(sections, takes)
+    takes = section_takes(ed, sections, cleaned, a.model)
+    vo, report = plan(sections, takes, a.captions)
     if not vo:
         sys.exit('no usable takes')
     (ed / 'vo').mkdir(exist_ok=True)

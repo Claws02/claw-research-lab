@@ -37,19 +37,23 @@ Deterministic HTML → MP4 pipeline. Every frame is `render(t)` on a page. Playw
 
 ## Voiceover: the video bends to the voice
 
-Caleb narrates on his phone in the **booth**, a public GitHub Pages app at github.com/claws02/claw-voiceover-booth, cloned next to this repo as `../claw-voiceover-booth`.
-- He picks a section. Its clip plays muted, with the current script line shown big under it.
-- He talks along, plays the take back against the picture, and uploads it.
-- Each take is committed straight to this repo's **`vo-inbox`** branch at `vo-inbox/<edition-id>/<section>.<webm|m4a>`, using a fine-grained token stored only on his phone. Raw takes never touch the public repo.
+Caleb narrates on his phone in the **booth**, a public GitHub Pages app at github.com/claws02/claw-voiceover-booth, cloned next to this repo as `../claw-voiceover-booth`. It's a karaoke teleprompter with no video:
+- He picks a chunk (one section). The lines come up one at a time; he reads one and taps **Next**.
+- A flubbed line gets **Again**, then he reads it once more.
+- Each take is committed straight to this repo's **`vo-inbox`** branch at `vo-inbox/<edition-id>/<section>.wav`, plus `<section>.json` (the tap log `{t, line, kind: next|again|stop}`). It uses a fine-grained token stored only on his phone. Raw takes never touch the public repo.
 
-The build then re-times each section to its take:
+Post-production fixes everything:
+- **Cleaning.** Each take is cleaned into `vo/clean/<section>.wav`: every flubbed attempt is cut (from where that line's try began to the Again tap), interior pauses over 0.7 s shrink to 0.4 s, then a high-pass filter and light denoise.
+- **Captions.** On-screen captions are rewritten to the words actually spoken, keeping a script highlight when those words were said. `--captions script` keeps the script wording; `--keep-pauses` leaves pauses alone.
+
+The build then re-times each section to its cleaned take:
 - the section's length becomes the take's length;
 - captions appear when each line is spoken;
 - every animation is time-warped so it lands on its line.
 
 | Step | Command |
 |---|---|
-| Publish an edition to the booth (720p silent video + timed script) | `python3 videos/_kit/booth.py publish <edition>`, then commit and push `../claw-voiceover-booth` |
+| Publish an edition to the booth (script only) | `python3 videos/_kit/booth.py publish <edition>`, then commit and push `../claw-voiceover-booth` |
 | Pull Caleb's takes | `python3 videos/_kit/booth.py pull <edition>` (from `vo-inbox` into `<edition>/vo/takes/`) |
 | Build the voiced cut | `python3 videos/_kit/vo.py build <edition> --render --shorts` |
 | Keep it | Commit `vo/vo.js` to main. Put the voiced MP4s on the dated `videos/YYYY-MM-DD` branch (`git add -f`). |
@@ -57,6 +61,7 @@ The build then re-times each section to its take:
 | Back to silent | `python3 videos/_kit/vo.py clear <edition>` |
 
 What `vo.py build` does:
+- cleans each take (above);
 - transcribes each take (faster-whisper base.en) and aligns its words to the caption cues;
 - writes `vo/vo.js` and adds its script tag to `index.html`;
 - mixes `vo/mix.m4a` (high-pass, compression, −16 LUFS);
@@ -66,7 +71,7 @@ What `vo.py build` does:
 An `all.<ext>` take (the whole script in one file) also works; it's split per section by transcript.
 
 Notes:
-- Captions keep the script's wording; ad-libs are heard but not captioned.
+- Captions follow what was said, ad-libs included.
 - A section without a take keeps design timing.
 - An episode keeps its page in `animations/`. Pass that folder as `<edition>`; renders go to the episode folder.
 - `shorts.json` parts map to body sections in order. Add `"section": "<id>"` to a part to override.

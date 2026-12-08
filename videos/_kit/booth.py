@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Voiceover booth bridge (github.com/claws02/claw-voiceover-booth, a public GitHub Pages site).
 
-  python3 booth.py publish <edition> [--booth DIR]   720p silent video + script → booth repo (then commit/push it)
-  python3 booth.py pull    <edition>                 takes from the vo-inbox branch → <edition>/vo/takes/
+  python3 booth.py publish <edition> [--booth DIR]   timed script → booth repo (then commit/push it)
+  python3 booth.py pull    <edition>                 takes (+ their Next/Again tap logs) from vo-inbox → <edition>/vo/takes/
   python3 booth.py retire  <edition> [--booth DIR]   drop an edition from the booth once its voiced cut is safe here
   python3 booth.py list    [--booth DIR]
 
@@ -55,9 +55,6 @@ def publish(ed, booth):
     eid = ed_id(ed)
     secs = node(ed, 'design')
     meta = node(ed, 'meta')
-    renders = sorted(p for p in (home(ed) / 'renders').glob('*_1080p.mp4') if not p.name.startswith('vo_'))
-    if not renders:
-        sys.exit(f'no renders/*_1080p.mp4 in {home(ed)}: render the edition first')
     t, out = 0.0, []
     for i, s in enumerate(secs):                      # design timing = what the silent video shows
         out.append(dict(id=s['id'], label=plain(s['label']), start=round(t, 2), dur=s['dur'],
@@ -66,17 +63,15 @@ def publish(ed, booth):
     date = eid[:10] if re.match(r'\d{4}-\d{2}-\d{2}', eid) else ''
     d = booth / 'editions' / eid
     d.mkdir(parents=True, exist_ok=True)
-    sh('ffmpeg', '-y', '-loglevel', 'error', '-i', str(renders[0]), '-vf', 'scale=-2:720', '-c:v', 'libx264',
-       '-crf', '30', '-preset', 'slow', '-tune', 'stillimage', '-g', '90', '-keyint_min', '90', '-sc_threshold', '0', '-pix_fmt', 'yuv420p', '-an', '-movflags', '+faststart', str(d / 'video.mp4'))
+    (d / 'video.mp4').unlink(missing_ok=True)          # karaoke booth: script only, no video
     title = meta['title'] or eid
-    ed_doc = dict(id=eid, title=title, date=date, window=meta.get('window', ''), video='video.mp4',
+    ed_doc = dict(id=eid, title=title, date=date, window=meta.get('window', ''),
                   total=round(t, 2), sections=out)
     (d / 'edition.json').write_text(json.dumps(ed_doc, indent=1, ensure_ascii=False) + '\n')
     m = [e for e in manifest(booth) if e['id'] != eid]
     m.append(dict(id=eid, title=title, date=date, window=ed_doc['window'], sections=len(out), total=ed_doc['total']))
     save_manifest(booth, m)
-    mb = (d / 'video.mp4').stat().st_size / 1e6
-    print(f'published {eid}: {len(out)} sections, {t:.0f} s, video {mb:.1f} MB → {d.relative_to(booth)}')
+    print(f'published {eid}: {len(out)} chunks, {sum(len(x["lines"]) for x in out)} lines → {d.relative_to(booth)}')
     print(f'next: cd {booth} && git add -A && git commit -m "Add {eid}" && git push')
 
 
@@ -88,10 +83,11 @@ def pull(ed):
         sys.exit(f'no takes for {eid} on the {INBOX} branch yet')
     td = ed / 'vo' / 'takes'
     td.mkdir(parents=True, exist_ok=True)
+    for stem in {Path(n).stem for n in names}:       # one take per section: replace whatever was there
+        for old in td.glob(stem + '.*'):
+            old.unlink()
     for n in names:
         f = Path(n)
-        for old in td.glob(f.stem + '.*'):           # one take per section: newest format wins
-            old.unlink()
         data = subprocess.run(['git', 'show', f'FETCH_HEAD:{n}'], cwd=REPO, check=True, capture_output=True).stdout
         (td / f.name).write_bytes(data)
         print(f'  {f.name:24} {len(data) / 1e3:8.0f} KB')
