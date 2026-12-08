@@ -1,0 +1,57 @@
+{
+ "video": "renders/roundup_1080p.mp4",
+ "outDir": "renders/shorts",
+ "series": "What's New in Tech · Dec 8",
+ "cta": "full roundup on the channel",
+ "introSec": 4,
+ "parts": [
+  {
+   "n": 1,
+   "of": 6,
+   "title": "Two old Linux kernel holes",
+   "hook": "One Linux bug is 9 years old. The other is 21. Patch both.",
+   "from": 16.3,
+   "to": 77.6
+  },
+  {
+   "n": 2,
+   "of": 6,
+   "title": "Tesla–SpaceX merger is off",
+   "hook": "Tesla and SpaceX called off their merger. Tesla lost about $168B in a day.",
+   "from": 77.95,
+   "to": 135.25
+  },
+  {
+   "n": 3,
+   "of": 6,
+   "title": "Allstate: outage was on purpose",
+   "hook": "A week-long insurance outage? The CEO says they did it on purpose.",
+   "from": 135.6,
+   "to": 192.9
+  },
+  {
+   "n": 4,
+   "of": 6,
+   "title": "NYT sues SpaceX over Grok",
+   "hook": "The New York Times says Grok was built on millions of its articles.",
+   "from": 193.25,
+   "to": 246.55
+  },
+  {
+   "n": 5,
+   "of": 6,
+   "title": "Zoom video codec zero-day",
+   "hook": "A researcher says Zoom's video decoder can be overflowed. Zoom says no.",
+   "from": 246.9,
+   "to": 302.2
+  },
+  {
+   "n": 6,
+   "of": 6,
+   "title": "Cohere open-sources Transcribe 2",
+   "hook": "A new open speech-to-text model, Apache-licensed, small enough to self-host.",
+   "from": 302.55,
+   "to": 353.85
+  }
+ ]
+}
