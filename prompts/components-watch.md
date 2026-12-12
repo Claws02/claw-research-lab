@@ -9,7 +9,7 @@ Run the components watch by hand.
 
 Follow prompts/components-watch-runbook.md steps 1–8, in order, with every gate. Read CLAUDE.md first.
 
-- After step 8 passes, send me the digest and stop. Run step 9 (close + push to main) only when I say "publish".
+- After step 8 passes, send me the digest and stop. Run step 9 (close + push to main) and step 9b (Parts database in electronics-workstation) only when I say "publish".
 - Optional focus for this run: {{e.g. "power and motor drivers only", or leave blank for everything}}.
 - End with the step 10 summary.
 ```

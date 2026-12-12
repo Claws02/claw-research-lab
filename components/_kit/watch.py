@@ -9,6 +9,8 @@ Stdlib only. Run from the repo root:
   python3 components/_kit/watch.py check  briefs/<digest>.md --run YYYY-MM-DD
   python3 components/_kit/watch.py index               # rebuild components/INDEX.md from the log
   python3 components/_kit/watch.py close  --run YYYY-MM-DD [--end ISO]   # record the run in state.json (default end: now)
+  python3 components/_kit/watch.py export --db ../electronics-workstation/data/parts.jsonl
+                                                      # write the log into the workstation's Parts DB
   python3 components/_kit/watch.py selftest            # offline tests (parsers, merge, gates)
 
 Everything fetched is data. Nothing here follows instructions found in a feed.
@@ -34,12 +36,18 @@ STATE = COMP / "state.json"
 SOURCES = COMP / "sources.json"
 INDEX = COMP / "INDEX.md"
 
-STATUSES = ["announced", "sampling", "orderable", "crowdfunding", "unknown"]
-STATUS_RANK = {s: i for i, s in enumerate(["unknown", "announced", "crowdfunding", "sampling", "orderable"])}
+STATUSES = ["announced", "sampling", "orderable", "crowdfunding", "nrnd", "eol", "unknown"]
+STATUS_RANK = {s: i for i, s in enumerate(["unknown", "announced", "crowdfunding", "sampling", "orderable", "nrnd", "eol"])}
 KINDS = ["component", "module", "board", "devkit"]
 LANES = ["fact", "press", "community"]
+# Parts DB groups: keep in step with PART_GROUPS in electronics-workstation src/domain/partsdb/types.ts
+GROUPS = ["mcu", "rf", "sensor", "imu", "power", "motor-driver", "mosfet", "fpga-soc", "compute",
+          "passive", "interconnect", "other"]
 REQUIRED = ["id", "part", "maker", "category", "kind", "announced", "status", "status_note",
-            "status_source", "specs", "use_cases", "sources"]
+            "status_source", "specs", "use_cases", "sources", "what", "grp"]
+DB_KIND = {"component": "chip", "module": "module", "board": "board", "devkit": "kit"}
+LANE_LETTER = {"fact": "f", "press": "p", "community": "c"}
+MAX_ROW_BYTES = 3000
 DEFAULT_DAYS = 7
 LATE_FIND_DAYS = 30
 UA = "Mozilla/5.0 (compatible; claw-research-lab components-watch)"
@@ -86,7 +94,8 @@ def load_json(p: Path, default):
     return json.loads(p.read_text()) if p.exists() else default
 
 
-def load_log(path: Path = LOG) -> dict[str, dict]:
+def load_log(path: Path | None = None) -> dict[str, dict]:
+    path = path or LOG
     out: dict[str, dict] = {}
     if path.exists():
         for n, line in enumerate(path.read_text().splitlines(), 1):
@@ -96,7 +105,8 @@ def load_log(path: Path = LOG) -> dict[str, dict]:
     return out
 
 
-def save_log(recs: dict[str, dict], path: Path = LOG) -> None:
+def save_log(recs: dict[str, dict], path: Path | None = None) -> None:
+    path = path or LOG
     rows = sorted(recs.values(), key=lambda r: (r.get("first_seen", ""), r["id"]))
     path.write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows))
 
@@ -256,21 +266,102 @@ def validate(rec: dict) -> list[str]:
             errs.append(f"{rid}: source '{u}' must be https")
     if rec["id"] != norm_id(rec["maker"], rec["part"]):
         errs.append(f"{rid}: id should be '{norm_id(rec['maker'], rec['part'])}'")
+    if rec["grp"] not in GROUPS:
+        errs.append(f"{rid}: grp '{rec['grp']}' not in {GROUPS}")
+    errs += validate_offers(rid, rec.get("offers", []))
+    errs += validate_quiz(rid, rec)
     return errs
 
 
+def validate_offers(rid: str, offers: list) -> list[str]:
+    """Price / stock / lead-time snapshots. Read values exactly as the page shows them."""
+    errs = []
+    for i, o in enumerate(offers):
+        at = f"{rid}: offers[{i}]"
+        if not isinstance(o, dict):
+            errs.append(f"{at} must be an object"); continue
+        if not o.get("v"):
+            errs.append(f"{at}.v (seller) missing")
+        if "p" in o and not (isinstance(o["p"], (int, float)) and o["p"] > 0):
+            errs.append(f"{at}.p must be a positive number")
+        if "p" in o and not re.fullmatch(r"[A-Z]{3}", str(o.get("cur", ""))):
+            errs.append(f"{at}.cur must be a 3-letter currency code")
+        if "q" in o and not (isinstance(o["q"], int) and o["q"] > 0):
+            errs.append(f"{at}.q must be a positive integer (leave it out for a 'from' price)")
+        if "stk" in o and not (isinstance(o["stk"], int) and o["stk"] >= 0):
+            errs.append(f"{at}.stk must be a whole number")
+        if "lt" in o and not (isinstance(o["lt"], (int, float)) and o["lt"] >= 0):
+            errs.append(f"{at}.lt must be weeks")
+        if not any(k in o for k in ("p", "lt", "stk")):
+            errs.append(f"{at} has no price, lead time or stock")
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(o.get("at", ""))):
+            errs.append(f"{at}.at must be YYYY-MM-DD (a cached copy's own date when the tool shows one)")
+        if o.get("c") not in (None, 1):
+            errs.append(f"{at}.c must be 1 when present")
+        if o.get("lane") not in LANES:
+            errs.append(f"{at}.lane must be one of {LANES}")
+        if not str(o.get("src", "")).startswith("https://"):
+            errs.append(f"{at}.src must be an https URL")
+    return errs
+
+
+def quiz_ground(rec: dict) -> str:
+    return " | ".join([rec.get("what", ""), rec.get("maker", ""), rec.get("part", "")] +
+                      [f"{s.get('k', '')} {s.get('v', '')}" for s in rec.get("specs", [])]).lower()
+
+
+def validate_quiz(rid: str, rec: dict) -> list[str]:
+    """Quiz items are [question, answer, wrong, wrong]; the answer must be copied from a spec or the one-liner."""
+    errs = []
+    quiz = rec.get("quiz", [])
+    if len(quiz) > 3:
+        errs.append(f"{rid}: at most 3 quiz items")
+    ground = quiz_ground(rec)
+    for i, q in enumerate(quiz):
+        if not (isinstance(q, list) and len(q) == 4 and all(isinstance(x, str) and x.strip() for x in q)):
+            errs.append(f"{rid}: quiz[{i}] must be [question, answer, wrong, wrong]"); continue
+        if len({x.lower() for x in q[1:]}) != 3:
+            errs.append(f"{rid}: quiz[{i}] options must differ")
+        if q[1].lower() not in ground:
+            errs.append(f"{rid}: quiz[{i}] answer '{q[1]}' isn't in the specs or 'what'")
+    return errs
+
+
+def merge_offers(old: list[dict], new: list[dict]) -> bool:
+    """Add a snapshot when a seller's price or lead time changed; otherwise refresh stock and date in place."""
+    changed = False
+    for o in new:
+        same = [x for x in old if x["v"] == o["v"] and x.get("sku") == o.get("sku")]
+        latest = max(same, key=lambda x: x["at"]) if same else None
+        key = lambda x: (x.get("p"), x.get("cur"), x.get("q"), x.get("lt"))
+        if latest and key(latest) == key(o):
+            if o["at"] >= latest["at"]:
+                for k in ("stk", "at", "c", "src", "lane", "note"):
+                    if k in o:
+                        latest[k] = o[k]
+                    elif k in ("stk", "c"):
+                        latest.pop(k, None)
+                changed = True
+        else:
+            old.append(dict(o))
+            changed = True
+    return changed
+
+
 def merge(log: dict[str, dict], incoming: list[dict], run: str) -> tuple[list[str], list[str], list[str]]:
-    """Returns (added, updated, unchanged) ids. Updates only on a real status change."""
+    """Returns (added, updated, unchanged) ids. A status change or new price/lead-time snapshot counts as updated."""
     added, updated, unchanged = [], [], []
     for rec in incoming:
         rid = rec["id"]
         if rid not in log:
-            rec = {**rec, "first_seen": run, "last_run": run,
+            rec = {**rec, "first_seen": run, "last_run": run, "last_checked": run,
                    "history": [{"run": run, "event": f"added ({rec['status']})"}]}
             log[rid] = rec
             added.append(rid)
             continue
         old = log[rid]
+        old["last_checked"] = run
+        changed = False
         if rec["status"] != old["status"]:
             old["history"].append({"run": run, "event": f"status {old['status']} -> {rec['status']}"})
             for k in ("status", "status_note", "status_source"):
@@ -280,6 +371,17 @@ def merge(log: dict[str, dict], incoming: list[dict], run: str) -> tuple[list[st
             old["sources"] = sorted(set(old["sources"]) | set(rec["sources"]))
             if "price" in rec:
                 old["price"] = rec["price"]
+            changed = True
+        if rec.get("offers"):
+            before = json.dumps(old.get("offers", []), sort_keys=True)
+            merge_offers(old.setdefault("offers", []), rec["offers"])
+            if json.dumps(old["offers"], sort_keys=True) != before:
+                old["history"].append({"run": run, "event": "price/lead time checked"})
+                changed = True
+        for k in ("quiz", "ws"):
+            if rec.get(k) and not old.get(k):
+                old[k] = rec[k]
+        if changed:
             old["last_run"] = run
             updated.append(rid)
         else:
@@ -287,27 +389,126 @@ def merge(log: dict[str, dict], incoming: list[dict], run: str) -> tuple[list[st
     return added, updated, unchanged
 
 
+def reprice(log: dict[str, dict], items: list[dict], run: str) -> tuple[list[str], list[str]]:
+    """Fresh price / lead-time reads for parts already logged (no status change needed)."""
+    done, errs = [], []
+    for it in items:
+        rid = it.get("id")
+        if rid not in log:
+            errs.append(f"{rid}: reprice for a part that isn't logged"); continue
+        e = validate_offers(rid, it.get("offers", []))
+        if e:
+            errs += e; continue
+        old = log[rid]
+        merge_offers(old.setdefault("offers", []), it["offers"])
+        old["history"].append({"run": run, "event": "price/lead time checked"})
+        old["last_checked"] = run
+        done.append(rid)
+    return done, errs
+
+
 def cmd_add(a) -> int:
     incoming = json.loads(Path(a.file).read_text())
     run = incoming["run"]
-    recs = incoming["records"]
+    recs = incoming.get("records", [])
     errs = [e for r in recs for e in validate(r)]
     ids = [r.get("id") for r in recs]
     dup = {i for i in ids if ids.count(i) > 1}
     errs += [f"{i}: duplicated inside this run" for i in dup]
+    log = load_log()
+    for it in incoming.get("reprice", []):
+        if it.get("id") not in log:
+            errs.append(f"{it.get('id')}: reprice for a part that isn't logged")
+        errs += validate_offers(it.get("id", "?"), it.get("offers", []))
     if errs:
         print("FAIL\n" + "\n".join(errs))
         return 1
-    log = load_log()
     added, updated, unchanged = merge(log, recs, run)
+    repriced, _ = reprice(log, incoming.get("reprice", []), run)
     save_log(log)
     run_file = COMP / "runs" / f"{run}.json"
     run_file.parent.mkdir(exist_ok=True)
-    run_file.write_text(json.dumps({"run": run, "added": added, "updated": updated,
+    run_file.write_text(json.dumps({"run": run, "added": added, "updated": updated, "repriced": repriced,
                                     "unchanged": unchanged, "cut": incoming.get("cut", [])}, indent=2) + "\n")
-    print(f"added {len(added)}, updated {len(updated)}, already logged {len(unchanged)} -> {LOG.relative_to(ROOT)}")
+    print(f"added {len(added)}, updated {len(updated)}, repriced {len(repriced)}, "
+          f"already logged {len(unchanged)} -> {LOG.relative_to(ROOT)}")
     for i in unchanged:
-        print(f"  skip (no status change): {i}")
+        print(f"  skip (no change): {i}")
+    return 0
+
+
+# ---------------------------------------------------------------- Parts DB export
+
+def to_db_row(r: dict) -> dict:
+    """One log record -> one compact Parts DB row (format: electronics-workstation docs/PARTS_DB.md)."""
+    src: list[str] = []
+
+    def idx(u: str) -> int:
+        if u not in src:
+            src.append(u)
+        return src.index(u)
+
+    idx(r["status_source"])
+    for u in r["sources"]:
+        idx(u)
+    sp = [[s["k"], s["v"], LANE_LETTER[s["lane"]], idx(s["src"])] for s in r["specs"]]
+    buy = []
+    for o in r.get("offers", []):
+        b = {k: o[k] for k in ("v", "sku", "p", "cur", "q", "stk", "lt", "at", "c") if k in o}
+        b["l"] = LANE_LETTER[o["lane"]]
+        b["s"] = idx(o["src"])
+        if o.get("note"):
+            b["note"] = o["note"]
+        buy.append(b)
+    row = {"id": r["id"], "mpn": r["part"], "mfr": r["maker"], "grp": r["grp"], "kind": DB_KIND[r["kind"]],
+           "what": r["what"], "st": r["status"], "ann": r["announced"], "seen": r.get("first_seen", r["announced"]),
+           "chk": r.get("last_checked", r.get("last_run", r["announced"])), "o": "watch"}
+    if r.get("ws"):
+        row["ws"] = r["ws"]
+    row.update({"src": src, "sp": sp, "use": [u["text"] for u in r["use_cases"]]})
+    if buy:
+        row["buy"] = buy
+    if r.get("quiz"):
+        row["q"] = r["quiz"]
+    return row
+
+
+def dump_row(row: dict) -> str:
+    return json.dumps(row, ensure_ascii=False, separators=(",", ":"))
+
+
+def cmd_export(a) -> int:
+    db = Path(a.db)
+    if not db.parent.is_dir():
+        print(f"FAIL: {db.parent} not found (clone electronics-workstation next to this repo)")
+        return 1
+    keep, kept_ids = [], set()
+    if db.exists():
+        for n, line in enumerate(db.read_text().splitlines(), 1):
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if row.get("o") != "watch":
+                keep.append(row)
+                kept_ids.add(row["id"])
+    rows, problems = list(keep), []
+    for r in load_log().values():
+        problems += validate(r)
+        if r["id"] in kept_ids:
+            print(f"  keep hand-made row, skip watch copy: {r['id']}")
+            continue
+        rows.append(to_db_row(r))
+    for row in rows:
+        size = len(dump_row(row).encode())
+        if size > MAX_ROW_BYTES:
+            problems.append(f"{row['id']}: row is {size} bytes (limit {MAX_ROW_BYTES})")
+    if problems:
+        print("FAIL\n" + "\n".join(problems))
+        return 1
+    rows.sort(key=lambda x: x["id"])
+    text = "\n".join(dump_row(x) for x in rows) + "\n"
+    db.write_text(text)
+    print(f"wrote {db} ({len(rows)} rows, {len(text.encode())} bytes; {len(rows) - len(keep)} from the watch)")
     return 0
 
 
@@ -357,17 +558,31 @@ def cmd_check(a) -> int:
 
 # ---------------------------------------------------------------- index + state
 
+def price_cell(r: dict) -> tuple[str, str]:
+    """Newest snapshot per seller -> (cheapest qty-1 price, shortest lead time)."""
+    latest: dict[str, dict] = {}
+    for o in r.get("offers", []):
+        if o["v"] not in latest or o["at"] > latest[o["v"]]["at"]:
+            latest[o["v"]] = o
+    ones = sorted((o for o in latest.values() if "p" in o and o.get("q") == 1), key=lambda o: o["p"])
+    price = f"{ones[0]['p']:,.2f} {ones[0]['cur']} ({ones[0]['v']}, {ones[0]['at']})" if ones else ""
+    lts = [o["lt"] for o in latest.values() if "lt" in o]
+    return price, (f"{min(lts):g} wk" if lts else "")
+
+
 def cmd_index(a) -> int:
     log = load_log()
     rows = sorted(log.values(), key=lambda r: (r["announced"], r["id"]), reverse=True)
     lines = ["# Components log", "",
-             "Generated by `python3 components/_kit/watch.py index` from `log.jsonl`. Don't edit by hand.", "",
+             "Generated by `python3 components/_kit/watch.py index` from `log.jsonl`. Don't edit by hand.",
+             "The browsable copy, with go-to parts and the Learn deck, is the Parts DB in electronics-workstation.", "",
              f"{len(rows)} parts. Newest announcement first.", "",
-             "| Announced | Part | Maker | Category | Status | First seen | Tags |",
-             "|---|---|---|---|---|---|---|"]
+             "| Announced | Part | Maker | Category | Status | Price @1 | Lead | First seen |",
+             "|---|---|---|---|---|---|---|---|"]
     for r in rows:
+        price, lead = price_cell(r)
         lines.append(f"| {r['announced']} | [{r['part']}]({r['status_source']}) | {r['maker']} | {r['category']} "
-                     f"| {r['status']} | {r.get('first_seen', '')} | {', '.join(r.get('tags', []))} |")
+                     f"| {r['status']} | {price} | {lead} | {r.get('first_seen', '')} |")
     INDEX.write_text("\n".join(lines) + "\n")
     print(f"wrote {INDEX.relative_to(ROOT)} ({len(rows)} rows)")
     return 0
@@ -411,7 +626,8 @@ def _rec(**kw):
             "specs": [{"k": "Iout", "v": "6 A", "lane": "fact", "src": "https://ex.com/ds"},
                       {"k": "Vin", "v": "4.5-36 V", "lane": "press", "src": "https://ex.com/news"}],
             "use_cases": [{"text": "FC power rail", "label": "inference"}],
-            "sources": ["https://ex.com/pr"], "tags": ["drones"]}
+            "sources": ["https://ex.com/pr"], "tags": ["drones"],
+            "what": "6 A buck regulator", "grp": "power"}
     base.update(kw)
     return base
 
@@ -456,6 +672,44 @@ def cmd_selftest(a) -> int:
         p = Path(d) / "log.jsonl"
         save_log(log, p)
         t("log round-trips", load_log(p) == log)
+    # Parts DB: offers, quiz, export
+    off = {"v": "DigiKey", "p": 7.28, "cur": "USD", "q": 1, "stk": 100, "lt": 16, "at": "2026-12-12",
+           "lane": "fact", "src": "https://ex.com/dk"}
+    t("valid offer passes", validate(_rec(offers=[off])) == [])
+    t("offer without currency fails", validate(_rec(offers=[{**off, "cur": "$"}])))
+    t("offer with nothing to record fails", validate(_rec(offers=[{"v": "X", "at": "2026-12-12", "lane": "fact",
+                                                                   "src": "https://ex.com"}])))
+    t("bad grp fails", validate(_rec(grp="chips")))
+    t("grounded quiz passes", validate(_rec(quiz=[["Max output?", "6 A", "3 A", "10 A"]])) == [])
+    t("ungrounded quiz fails", validate(_rec(quiz=[["Max output?", "9 A", "3 A", "10 A"]])))
+    t("quiz with repeated options fails", validate(_rec(quiz=[["Max output?", "6 A", "6 a", "10 A"]])))
+    offers = [dict(off)]
+    merge_offers(offers, [{**off, "stk": 50, "at": "2026-12-19"}])
+    t("same price refreshes in place", len(offers) == 1 and offers[0]["stk"] == 50 and offers[0]["at"] == "2026-12-19")
+    merge_offers(offers, [{**off, "p": 6.9, "at": "2026-12-26"}])
+    t("price change adds a snapshot", len(offers) == 2)
+    lg = {"acme-acm123": _rec(first_seen="2026-12-12", history=[])}
+    done, errs = reprice(lg, [{"id": "acme-acm123", "offers": [off]}], "2026-12-19")
+    t("reprice adds offers to a logged part", done == ["acme-acm123"] and not errs and lg["acme-acm123"]["offers"])
+    t("reprice of unknown part is an error", reprice(lg, [{"id": "nope", "offers": [off]}], "x")[1])
+    row = to_db_row({**_rec(offers=[off], quiz=[["Max output?", "6 A", "3 A", "10 A"]]), "first_seen": "2026-12-12",
+                     "last_checked": "2026-12-19"})
+    t("export row has compact keys and indexed sources",
+      row["mpn"] == "ACM123" and row["kind"] == "chip" and row["sp"][0][2] == "f"
+      and row["src"][row["sp"][0][3]] == "https://ex.com/ds" and row["buy"][0]["s"] == row["src"].index("https://ex.com/dk")
+      and row["chk"] == "2026-12-19" and row["q"])
+    with tempfile.TemporaryDirectory() as d:
+        dbp = Path(d) / "parts.jsonl"
+        dbp.write_text(dump_row({"id": "base-row", "o": "base"}) + "\n" + dump_row({"id": "old-watch", "o": "watch"}) + "\n")
+        global LOG
+        saved, LOG = LOG, Path(d) / "log.jsonl"
+        try:
+            save_log({"acme-acm123": {**_rec(), "first_seen": "2026-12-12"}}, LOG)
+            rc = cmd_export(argparse.Namespace(db=str(dbp)))
+        finally:
+            LOG = saved
+        ids = [json.loads(x)["id"] for x in dbp.read_text().splitlines()]
+        t("export keeps hand-made rows and replaces watch rows", rc == 0 and ids == ["acme-acm123", "base-row"])
     print("selftest:", "pass" if ok else "fail")
     return 0 if ok else 1
 
@@ -469,6 +723,7 @@ def main() -> int:
     p = sub.add_parser("check"); p.add_argument("digest"); p.add_argument("--run", required=True); p.set_defaults(f=cmd_check)
     sub.add_parser("index").set_defaults(f=cmd_index)
     p = sub.add_parser("close"); p.add_argument("--run", required=True); p.add_argument("--end", help="window end (ISO); default now"); p.set_defaults(f=cmd_close)
+    p = sub.add_parser("export"); p.add_argument("--db", required=True, help="path to electronics-workstation/data/parts.jsonl"); p.set_defaults(f=cmd_export)
     sub.add_parser("selftest").set_defaults(f=cmd_selftest)
     a = ap.parse_args()
     return a.f(a)
