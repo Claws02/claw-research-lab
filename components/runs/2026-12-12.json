@@ -1,0 +1,46 @@
+{
+  "run": "2026-12-12",
+  "added": [
+    "orange-pi-aifly",
+    "m5stack-stamp-s3-mini",
+    "dragon-labs-cr-8",
+    "amd-ek-scu200-g",
+    "infineon-tlv55624-1o",
+    "radxa-cm-a7",
+    "m5stack-corep4x",
+    "stmicroelectronics-vl53lbca",
+    "amd-2ve3858tr"
+  ],
+  "updated": [],
+  "unchanged": [],
+  "cut": [
+    {
+      "what": "Microchip AVR SD IEC 60730 Class C recognition (AAC, Dec 10)",
+      "why": "Certification of parts launched March 2025, not a new part"
+    },
+    {
+      "what": "Espressif: Linux running on ESP32-S31 (dev blog, Dec 10)",
+      "why": "Software preview; the chip was announced in March 2026. Worth a look if you want Linux on an ESP32-class part"
+    },
+    {
+      "what": "Skyworks automotive audio DSPs (AAC, Dec 8)",
+      "why": "Outside your fields; not checked"
+    },
+    {
+      "what": "SECO SOM-SMARC-Dragonwing-IQ8 (CNX, Dec 9)",
+      "why": "Not checked this run"
+    },
+    {
+      "what": "e-peas energy-harvesting PMICs (AAC, Dec 4)",
+      "why": "One day before the window and not checked; next run's late-find rule covers it"
+    },
+    {
+      "what": "Elecrow ThinkNode M8 (CNX, Dec 10)",
+      "why": "Finished device (Meshtastic watch), not a component"
+    },
+    {
+      "what": "Renesas Xplore developer hub (AAC, Dec 11)",
+      "why": "Software tool, not a component"
+    }
+  ]
+}

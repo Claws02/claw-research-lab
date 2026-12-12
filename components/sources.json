@@ -1,0 +1,261 @@
+{
+  "_note": "Free sources only. type rss/atom/hn are pulled by `watch.py sweep`; type html is read by the session with WebFetch (runbook step 2). tier: primary = the maker's own page (specs and status come from here), distributor = stock/price check, press = trade press (discovery, [press] lane), community = discovery and reaction only. checked = last date a run read it successfully, and how; null = listed but not yet read by a run.",
+  "sources": [
+    {
+      "name": "All About Circuits news",
+      "type": "html",
+      "tier": "press",
+      "url": "https://www.allaboutcircuits.com/news/",
+      "checked": "2026-12-12 WebFetch",
+      "why": "Daily part launches with part numbers and links to the maker's release"
+    },
+    {
+      "name": "All About Circuits MCU news",
+      "type": "html",
+      "tier": "press",
+      "url": "https://www.allaboutcircuits.com/news/category/embedded/microcontroller/",
+      "checked": "2026-12-12 WebFetch",
+      "why": "MCU launches"
+    },
+    {
+      "name": "CNX Software",
+      "type": "html",
+      "tier": "press",
+      "url": "https://www.cnx-software.com/",
+      "checked": "2026-12-12 WebFetch",
+      "why": "Modules, SoMs, SBCs, dev kits; prices and maker links"
+    },
+    {
+      "name": "CNX Software feed",
+      "type": "rss",
+      "tier": "press",
+      "url": "https://www.cnx-software.com/feed/",
+      "checked": null,
+      "why": "Same as above, for the sweep"
+    },
+    {
+      "name": "Hackster news",
+      "type": "html",
+      "tier": "press",
+      "url": "https://www.hackster.io/news",
+      "checked": "2026-12-12 WebFetch (relative dates only)",
+      "why": "Maker boards and modules"
+    },
+    {
+      "name": "Hackaday feed",
+      "type": "rss",
+      "tier": "community",
+      "url": "https://hackaday.com/blog/feed/",
+      "checked": null,
+      "why": "Hands-on reaction to new parts"
+    },
+    {
+      "name": "Electronics Weekly feed",
+      "type": "rss",
+      "tier": "press",
+      "url": "https://www.electronicsweekly.com/feed/",
+      "checked": null,
+      "why": "UK trade press; its HTML product page showed no dates on 2026-12-12, so use the feed"
+    },
+    {
+      "name": "EDN feed",
+      "type": "rss",
+      "tier": "press",
+      "url": "https://www.edn.com/feed/",
+      "checked": null,
+      "why": "Trade press, new-product roundups"
+    },
+    {
+      "name": "EE World Online feed",
+      "type": "rss",
+      "tier": "press",
+      "url": "https://www.eeworldonline.com/feed/",
+      "checked": null,
+      "why": "Trade press, power and sensors"
+    },
+    {
+      "name": "Raspberry Pi news feed",
+      "type": "rss",
+      "tier": "primary",
+      "url": "https://www.raspberrypi.com/news/feed/",
+      "checked": null,
+      "why": "Pi silicon, modules, accessories"
+    },
+    {
+      "name": "Microchip press releases",
+      "type": "html",
+      "tier": "primary",
+      "url": "https://ir.microchip.com/news-events/press-releases",
+      "checked": "2026-12-12 WebFetch",
+      "why": "Maker releases with dates"
+    },
+    {
+      "name": "AMD newsroom",
+      "type": "html",
+      "tier": "primary",
+      "url": "https://newsroom.amd.com/",
+      "checked": "2026-12-12 WebFetch (release page)",
+      "why": "FPGAs, adaptive SoCs, embedded"
+    },
+    {
+      "name": "Espressif news",
+      "type": "html",
+      "tier": "primary",
+      "url": "https://www.espressif.com/en/news",
+      "checked": null,
+      "why": "ESP32 chips and modules"
+    },
+    {
+      "name": "Espressif developer blog",
+      "type": "html",
+      "tier": "primary",
+      "url": "https://developer.espressif.com/blog/",
+      "checked": "2026-12-12 WebFetch (post page)",
+      "why": "Silicon and SDK news"
+    },
+    {
+      "name": "ST newsroom",
+      "type": "html",
+      "tier": "primary",
+      "url": "https://newsroom.st.com/",
+      "checked": "2026-12-12 WebFetch: release body doesn't render, metadata only. Use st.com product page and data brief PDF for specs",
+      "why": "STM32, sensors, power"
+    },
+    {
+      "name": "Infineon technology news",
+      "type": "html",
+      "tier": "primary",
+      "url": "https://www.infineon.com/technology-news/",
+      "checked": "2026-12-12 WebFetch: body doesn't render. Use the datasheet PDF for specs",
+      "why": "Power, sensors, PSOC"
+    },
+    {
+      "name": "TI news",
+      "type": "html",
+      "tier": "primary",
+      "url": "https://news.ti.com/",
+      "checked": null,
+      "why": "Analog, power, MCUs, radar"
+    },
+    {
+      "name": "Analog Devices newsroom",
+      "type": "html",
+      "tier": "primary",
+      "url": "https://www.analog.com/en/about-adi/news-room.html",
+      "checked": null,
+      "why": "Precision analog, IMUs, power"
+    },
+    {
+      "name": "NXP newsroom",
+      "type": "html",
+      "tier": "primary",
+      "url": "https://www.nxp.com/company/about-nxp/newsroom:NEWSROOM",
+      "checked": null,
+      "why": "MCUs, crossover MCUs, robotics platforms"
+    },
+    {
+      "name": "Renesas newsroom",
+      "type": "html",
+      "tier": "primary",
+      "url": "https://www.renesas.com/en/about/newsroom",
+      "checked": null,
+      "why": "MCUs, power, timing"
+    },
+    {
+      "name": "Nordic news",
+      "type": "html",
+      "tier": "primary",
+      "url": "https://www.nordicsemi.com/Nordic-news",
+      "checked": null,
+      "why": "BLE, Thread, cellular IoT"
+    },
+    {
+      "name": "u-blox news",
+      "type": "html",
+      "tier": "primary",
+      "url": "https://www.u-blox.com/en/newsroom",
+      "checked": null,
+      "why": "GNSS and cellular modules"
+    },
+    {
+      "name": "Bosch Sensortec news",
+      "type": "html",
+      "tier": "primary",
+      "url": "https://www.bosch-sensortec.com/news/",
+      "checked": null,
+      "why": "IMUs, barometers"
+    },
+    {
+      "name": "DigiKey new products",
+      "type": "html",
+      "tier": "distributor",
+      "url": "https://www.digikey.com/en/new-products",
+      "checked": "2026-12-12 WebFetch returned an October copy with no dates: use only to confirm stock of a known part",
+      "why": "Stock and price check"
+    },
+    {
+      "name": "Mouser new products",
+      "type": "html",
+      "tier": "distributor",
+      "url": "https://www.mouser.com/new/",
+      "checked": null,
+      "why": "Stock and price check"
+    },
+    {
+      "name": "HN: microcontroller",
+      "type": "hn",
+      "tier": "community",
+      "url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=50&query=microcontroller&numericFilters=created_at_i%3E{since_epoch}",
+      "checked": "2026-12-12 WebFetch ('microcontroller' query)",
+      "why": "Which launches engineers are discussing"
+    },
+    {
+      "name": "HN: FPGA",
+      "type": "hn",
+      "tier": "community",
+      "url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=50&query=FPGA&numericFilters=created_at_i%3E{since_epoch}",
+      "checked": null,
+      "why": "Which launches engineers are discussing"
+    },
+    {
+      "name": "HN: ESP32",
+      "type": "hn",
+      "tier": "community",
+      "url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=50&query=ESP32&numericFilters=created_at_i%3E{since_epoch}",
+      "checked": null,
+      "why": "Which launches engineers are discussing"
+    },
+    {
+      "name": "HN: RISC-V",
+      "type": "hn",
+      "tier": "community",
+      "url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=50&query=RISC-V&numericFilters=created_at_i%3E{since_epoch}",
+      "checked": null,
+      "why": "Which launches engineers are discussing"
+    },
+    {
+      "name": "HN: sensor",
+      "type": "hn",
+      "tier": "community",
+      "url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=50&query=sensor&numericFilters=created_at_i%3E{since_epoch}",
+      "checked": null,
+      "why": "Which launches engineers are discussing"
+    },
+    {
+      "name": "HN: PCB",
+      "type": "hn",
+      "tier": "community",
+      "url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=50&query=PCB&numericFilters=created_at_i%3E{since_epoch}",
+      "checked": null,
+      "why": "Which launches engineers are discussing"
+    },
+    {
+      "name": "Reddit r/embedded + r/electronics (Arctic Shift archive)",
+      "type": "html",
+      "tier": "community",
+      "url": "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=embedded&limit=50",
+      "checked": null,
+      "why": "Practitioner reaction; reddit.com itself refuses cloud IPs (see briefs/_environment-health.md)"
+    }
+  ]
+}

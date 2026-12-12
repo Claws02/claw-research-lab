@@ -4,6 +4,18 @@ Running log of what changed in the research lab, newest first. Each entry is the
 
 ---
 
+## 2026-12-12 · Components watch: a weekly "what's new in parts" digest 🔩
+
+**Did:** added a components lane. `components/` holds the running log (`log.jsonl`, one line per part: specs with source and lane, status, 1–3 use cases marked inference), a generated table (`INDEX.md`), the source list (`sources.json`, free only) and `_kit/watch.py` (window, feed sweep, merge/dedupe, gates, index, close). Runbook, by-hand prompt and scheduled prompt in `prompts/components-watch*`. First digest: `briefs/2026-12-12_components-watch.md` (9 parts: 7 new, 2 late finds). Branch `claude/components-watch`.
+
+**Verified:** `watch.py selftest` 18/18 (parsers, window, merge, gates, offline). `watch.py check` on the first digest: pass, 4 WARN (press-only specs). The gate caught one real miss (a part number abbreviated in the digest).
+
+**Not verified:** the RSS/HN sweep against live feeds (the session that built it had no network to those hosts; it read pages with WebFetch instead). `/last30days` wasn't run. Several `sources.json` URLs have `checked: null` until a run reads them.
+
+**Next:** merge the PR, then the weekly schedule (Mondays 8 AM ET) runs `prompts/components-watch-scheduled-prompt.md`. First scheduled run: check which feeds fail and set their `checked` field.
+
+---
+
 ## 2026-12-07 · Commissioning day: "Does the robot actually do research?" 🤖🔬
 
 **Verdict: 🟡 READY WITH GAPS.** `/last30days` runs start to finish here on free sources only, and it produced a real brief. Nine sources return data. Reddit and GitHub work with one hand tied behind their back.

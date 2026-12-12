@@ -8,6 +8,7 @@ Caleb's research workspace. Runs in a Claude Code cloud session (started from th
 |---|---|---|
 | Research a topic | the steps below | `briefs/` |
 | Daily "What's new in tech" roundup (scheduled or by hand) | `prompts/daily-tech-roundup-runbook.md`; by hand: `prompts/daily-tech-roundup.md` | `briefs/`, `videos/YYYY-MM-DD_tech-*-roundup/` |
+| Weekly components watch: new parts, status changes, use cases (scheduled or by hand) | `prompts/components-watch-runbook.md`; by hand: `prompts/components-watch.md` | `briefs/*_components-watch.md`, `components/` (log, index) |
 | Turn a brief into an explainer episode | `prompts/video-episode.md` | `videos/YYYY-MM-DD_<slug>/` |
 | Video kit, gates, voiceover booth | `videos/_kit/README.md` | |
 | Other research templates | `prompts/README.md` | |
