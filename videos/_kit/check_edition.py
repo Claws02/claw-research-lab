@@ -41,6 +41,20 @@ def load_edition(ed):
         raise SystemExit(f"FAIL stories.js does not load: {err.strip()[:300]}")
     return json.loads(out)
 
+BOOTH_WORDS = 550   # ~15 minutes in the booth, retakes included
+
+def booth_words(ed):
+    """Words Caleb reads in the booth: every caption cue of every section (cold open,
+    stories, outro), as booth.py publishes them. Browser-free: roundup.js only needs EDITION."""
+    js = ("const fs=require('fs');const window={};eval(fs.readFileSync(process.argv[1]+'/stories.js','utf8'));"
+          "eval(fs.readFileSync(process.argv[2],'utf8'));"
+          "console.log(JSON.stringify(window.EP.sections.map(s=>s.cues.map(c=>String(c[1])))))")
+    rc, out, err = sh(["node", "-e", js, ed, os.path.join(KIT, "roundup.js")])
+    if rc:
+        raise SystemExit(f"FAIL roundup.js does not build: {err.strip()[:300]}")
+    plain = lambda t: re.sub(r"<[^>]+>", "", t.replace("*", ""))
+    return sum(len(plain(c).split()) for sec in json.loads(out) for c in sec)
+
 def info(ed):
     rc, out, err = sh(["node", os.path.join(KIT, "render.mjs"), "info"], cwd=ed)
     if rc:
@@ -169,6 +183,11 @@ def stage_text(ed, args):
             ok(f"{tag}: source {dom} in publish.md", dom in pub.lower(), f"{dom} is on screen but has no link in publish.md Sources")
 
     ok("total length 5–8 min", 300 <= total_dur + 30 <= 480, f"stories total {total_dur} s")
+
+    words = booth_words(ed)
+    print(f"booth read: {words} words (cap {BOOTH_WORDS})")
+    ok(f"booth read ≤ {BOOTH_WORDS} words (~15 min)", words <= BOOTH_WORDS,
+       f"{words} words to record; cut a story or trim cues (4 stories × ~110 words fits)")
 
     # employer line
     hits = [(k, mm.group(0)) for k, t in txt.items() for mm in EMPLOYER.finditer(t)]

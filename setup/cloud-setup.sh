@@ -25,6 +25,8 @@ pp_install() {
     npx -y "$PP_INSTALLER" install "$1" --cli-only >>"$LOG" 2>&1
 }
 (pip install --break-system-packages -q yt-dlp || pip install -q yt-dlp) >>"$LOG" 2>&1 &
+# faster-whisper: vo.py transcribes booth takes for the voiced cut (runbook step 9b).
+(pip install --break-system-packages -q faster-whisper || pip install -q faster-whisper) >>"$LOG" 2>&1 &
 for cli in digg arxiv techmeme news-rss; do
   (pp_install "$cli" || echo "[setup] $cli: parallel install failed" >>"$LOG") &
 done
