@@ -34,7 +34,7 @@ Run all three, then merge:
 2. **Web search** for "tech news <date>", "security advisory <date>", "AI model release <date>", "tech company earnings OR lawsuit <date>".
 3. **Previous edition's brief**, so you don't repeat a story unless there's genuinely new news (then frame it as an update).
 
-**Pick 4–6 stories.** A story qualifies only if **all** of these hold:
+**Pick 4 stories** (5 only if they're short: the booth read has a 550-word cap, see step 4). A story qualifies only if **all** of these hold:
 - It happened inside the window: the event or announcement date, not the date of a repost.
 - It's public, generic tech: security, AI, chips, platforms, big tech business, science/space tech, developer tools.
 - It's not on the employer line (CLAUDE.md), and it's not politics-first.
@@ -64,6 +64,7 @@ mkdir -p $NEW && cp $PREV/index.html $NEW/
 - `index.html`: set `<title>` to `What's new in tech: <Mon D>` (or `What's new in tech: the weekend`). Remove any `vo/vo.js` script tag.
 - `stories.js`: copy the structure from `$PREV/stories.js`. Per story: `short` (≤ 34 chars), `cat`, `color` (coral = security/threat, sky = business/data/law, amber = warning/money, mint = fix/release/open source), `dur` (50–65 s; up to 90 for a big story), `hook` (≤ 90 chars), `date` line, `headline` (≤ 80 chars), 1–3 `stats` (`big` ≤ 11 chars), `why`, `watch`, optional `quote` (community only), `label` with lane tags, `source` (domains), `cues`.
 - **Cues:** every 5–8 s, first at 0.4, last ≥ 4 s before `dur` and holding ≤ 20 s, ≤ 110 characters, at most one `*highlight*`. Story without [fact]: the captions must attribute ("reports say", "they say", "not verified"). Market stories end with "Not investment advice."
+- **Booth budget (the checker enforces it):** Caleb records every caption line in the voiceover booth, and the whole read (cold open + stories + outro) must fit in about 15 minutes: **≤ 550 words** across all cues. Aim for ~110 words of cues per story. If you're over, trim cue wording or drop the weakest story; never drop a sourcing or hedge phrase to save words.
 - `outroWhat`: `the day` (or `the weekend`). `outroCues`: the last line says when we're back ("Back tomorrow with the next 24 hours." or "…on Monday" on Fridays).
 - `shorts.json`: copy `$PREV/shorts.json`. One part per story; `title` = story `short`, `hook` = story `hook`; `series` = `What's New in Tech · <Mon D>`. Fill `from`/`to` from the timeline:
   ```bash
@@ -131,6 +132,28 @@ git commit -m "TEST roundup <D>" && git push -u origin test/roundup-$D
 python3 videos/_kit/check_edition.py placement $NEW --text-ref origin/test/roundup-$D --video-ref origin/test/roundup-$D --no-booth
 ```
 
+## 9b. Voiced cuts from the booth
+
+Caleb records in the booth whenever suits him, so takes for earlier editions may be waiting. Do this after step 9, so today's script is already in the booth. TEST runs skip it.
+
+```bash
+git fetch -q origin vo-inbox
+git ls-tree --name-only FETCH_HEAD vo-inbox/      # one folder per edition id that has takes
+```
+`vo.py` needs faster-whisper. If `python3 -c 'import faster_whisper'` fails, install it once: `pip install --break-system-packages -q faster-whisper` (`setup/cloud-setup.sh` installs it too, once that's pasted into the research environment).
+
+For each edition id there, in date order, oldest first: it qualifies only if its folder `videos/<id>` exists on main, the vo-inbox folder has a take for **every** section in the booth's `editions/<id>/edition.json`, and the `videos/<date>` branch has no `videos/<id>/renders/vo_1080p.mp4` yet. Build at most 2 per run (each render is ~10 min). For each one that qualifies:
+```bash
+ID=<id>; ED=videos/$ID; D=${ID:0:10}
+python3 videos/_kit/booth.py pull $ED
+python3 videos/_kit/vo.py build $ED --render --shorts
+git add $ED/vo/vo.js $ED/index.html && git commit -m "Voiced cut: <id>" && git push origin HEAD:main
+git fetch -q origin videos/$D && git checkout -B videos/$D origin/videos/$D       # or: git checkout -b videos/$D, if it doesn't exist
+git add -f $ED/renders/vo_1080p.mp4 $ED/renders/shorts_vo/*.mp4 && git commit -m "<id> voiced renders" && git push -u origin videos/$D && git checkout main
+python3 videos/_kit/booth.py retire $ID          # then commit + push the booth repo
+```
+Takes stay on `vo-inbox` (they're the masters); don't commit `vo/takes/`, `vo/clean/` or `vo/mix.m4a` to main. If `vo.py` fails (missing `faster_whisper`, the model download refused, a take it can't align), leave that edition in the booth, push nothing for it, and name the error in the summary. A section missing its take isn't an error: list which sections are still unrecorded.
+
 ## 10. Failure path
 
 If any gate still fails after its round limit, or the render fails twice: **publish nothing to main, `videos/*` or the booth.** First re-run the failing stage with `--verdict` (e.g. `check_edition.py text $NEW --verdict`) so `$NEW/check.md` records why. Then push everything you have (text plus any renders, `git add -f`) to `review/roundup-<D>`, and put the checker's FAIL lines in the summary.
@@ -144,4 +167,6 @@ If any gate still fails after its round limit, or the render fails twice: **publ
 - **Runtime**, and how many shorts
 - **Checks:** the last `check_edition.py all` and `placement` totals (pass/warn/fail), plus any WARN worth a look
 - **Branches:** where the text and MP4s are; whether the booth was updated
+- **Booth read:** how many words today's script asks Caleb to record (the text gate prints `booth read: N words`)
+- **Voiced cuts (9b):** which editions got a voiced cut and where the MP4s are, and which booth editions still have sections unrecorded
 - **Problems:** anything that failed or that you weren't sure about
