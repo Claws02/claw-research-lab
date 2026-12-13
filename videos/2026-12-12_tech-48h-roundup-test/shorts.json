@@ -1,0 +1,41 @@
+{
+ "video": "renders/roundup_1080p.mp4",
+ "outDir": "renders/shorts",
+ "series": "What's New in Tech · Dec 12",
+ "cta": "full roundup on the channel",
+ "introSec": 4,
+ "parts": [
+  {
+   "n": 1,
+   "of": 4,
+   "title": "Emergency fix for an IIS zero-day",
+   "hook": "Attackers are already using this Windows web server bug. The fix needs a restart.",
+   "from": 13.7,
+   "to": 81.0
+  },
+  {
+   "n": 2,
+   "of": 4,
+   "title": "GitHub: 4,300 repos copied",
+   "hook": "GitHub's May breach was bigger than it said. It started with one VS Code extension.",
+   "from": 81.35,
+   "to": 148.65
+  },
+  {
+   "n": 3,
+   "of": 4,
+   "title": "OpenAI ships GPT-6.3 Astra",
+   "hook": "A new ChatGPT flagship that hears audio, watches video and can work for a day.",
+   "from": 149.0,
+   "to": 218.3
+  },
+  {
+   "n": 4,
+   "of": 4,
+   "title": "RISC-V becomes an ISO standard",
+   "hook": "The open chip instruction set just got the ISO stamp. Both main manuals passed.",
+   "from": 218.65,
+   "to": 287.95
+  }
+ ]
+}
