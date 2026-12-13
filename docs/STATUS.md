@@ -20,7 +20,7 @@ Nothing recorded.
 
 ## Waiting on Caleb
 
-- Yes to the 5:47 AM weekday routine, and re-pasting `setup/cloud-setup.sh` into the research environment (adds faster-whisper for voiced cuts).
+- Merging this PR before Monday's 5:47 AM run, so the run uses the word cap and step 9b. Optional: re-paste `setup/cloud-setup.sh` into the research environment so faster-whisper is there from the start.
 
 ## Known issues
 

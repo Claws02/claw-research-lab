@@ -140,6 +140,8 @@ Caleb records in the booth whenever suits him, so takes for earlier editions may
 git fetch -q origin vo-inbox
 git ls-tree --name-only FETCH_HEAD vo-inbox/      # one folder per edition id that has takes
 ```
+`vo.py` needs faster-whisper. If `python3 -c 'import faster_whisper'` fails, install it once: `pip install --break-system-packages -q faster-whisper` (`setup/cloud-setup.sh` installs it too, once that's pasted into the research environment).
+
 For each edition id there, in date order, oldest first: it qualifies only if its folder `videos/<id>` exists on main, the vo-inbox folder has a take for **every** section in the booth's `editions/<id>/edition.json`, and the `videos/<date>` branch has no `videos/<id>/renders/vo_1080p.mp4` yet. Build at most 2 per run (each render is ~10 min). For each one that qualifies:
 ```bash
 ID=<id>; ED=videos/$ID; D=${ID:0:10}
