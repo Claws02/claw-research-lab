@@ -3,6 +3,12 @@
 Newest first. One entry per piece of work, written in the same PR as the work:
 what was done, how it was checked, and what's left. Plans live in [`STATUS.md`](STATUS.md).
 
+## 2026-12-28 · Components watch catch-up (Dec 12 to Dec 28)
+
+- **Did:** Ran the components watch by hand for the two weeks the scheduled task missed: 6 new parts and 3 late finds logged with dated prices where a seller page showed one (`components/runs/2026-12-28.json`), digest `briefs/2026-12-28_components-watch.md`, INDEX refreshed, run closed. Parts copied to the electronics-workstation Parts database.
+- **Verified:** `watch.py add` merged 9 records with no FAIL; `watch.py check` pass (0 warn).
+- **Left:** The scheduled task needs both repositories attached before it can push (STATUS, Known issues). The RSS/HN sweep didn't run (network blocks those hosts in this session); candidates came from CNX, All About Circuits and Hackster pages. A stray `claude/push-check-20261228` branch from a push test couldn't be deleted from this session.
+
 ## 2026-12-13 · Daily CLAW video: 15-minute booth read and voiced cuts
 
 - **Did:** `check_edition.py text` now counts every caption line Caleb reads in the booth and fails over 550 words (~15 min); prints `booth read: N words`. Runbook: pick 4 stories, a booth budget rule in step 4, new step 9b that pulls finished takes from `vo-inbox`, builds the voiced cut with `vo.py`, pushes it to `videos/<date>` and retires the edition from the booth; two summary lines. Scheduled prompt doc: new name and 5:47 AM weekday time. `setup/cloud-setup.sh` installs faster-whisper, and step 9b installs it itself when it's missing, so the routine doesn't wait on the setup script being re-pasted.

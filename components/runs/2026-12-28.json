@@ -1,0 +1,55 @@
+{
+  "run": "2026-12-28",
+  "added": [
+    "synaptics-syn4780",
+    "nordic-semiconductor-nrf93m1-laba",
+    "nordic-semiconductor-nrf91m1",
+    "seeed-studio-xiao-ch32x035",
+    "arduino-uno-uwb-shield",
+    "unexpected-maker-feathers31-d",
+    "youpspace-astronav-nano",
+    "lilygo-t-can485-c5",
+    "efinix-ti125f225c-dk"
+  ],
+  "updated": [],
+  "repriced": [],
+  "unchanged": [],
+  "cut": [
+    {
+      "what": "Silicon Labs Find Ecosystem (AAC, Dec 18; release Dec 8)",
+      "why": "Software and certification for existing BG24/BG27 chips, not a new part"
+    },
+    {
+      "what": "Infineon 4T4R radar MMIC (AAC, Dec 16)",
+      "why": "Automotive radar outside your fields; not checked"
+    },
+    {
+      "what": "Samtec, Hirose and Harwin connectors roundup (AAC, Dec 23)",
+      "why": "Not checked this run"
+    },
+    {
+      "what": "Waveshare ESP32-P4-WIFI6-DB (CNX, Dec 23)",
+      "why": "Not checked this run; a newer version of an existing ESP32-P4 board"
+    },
+    {
+      "what": "M5Stamp Stamp-C6 (CNX, Dec 18)",
+      "why": "Not checked this run"
+    },
+    {
+      "what": "Congatec conga-PC300 Pico-ITX SBC (CNX Dec 28, AAC Dec 17)",
+      "why": "x86 industrial SBC outside your fields; not checked"
+    },
+    {
+      "what": "Nuvoton MA35 Redfish dev board (AAC, Dec 14)",
+      "why": "Server-management board outside your fields; not checked"
+    },
+    {
+      "what": "VIEWE DeskNob, LILYGO T-Deck Max, Mini Pupper 4, reComputer J6015 (CNX)",
+      "why": "Finished devices or kits, not components"
+    },
+    {
+      "what": "Status checks: AMD Versal TR, Dragon Labs CR-8, ST VL53LBCA",
+      "why": "No status change found; ST's store listing shows only a placeholder price"
+    }
+  ]
+}
