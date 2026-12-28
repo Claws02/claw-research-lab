@@ -124,10 +124,10 @@ The workstation repo sits next to this one (`../electronics-workstation`). If it
 python3 components/_kit/watch.py export --db ../electronics-workstation/data/parts.jsonl
 cd ../electronics-workstation && npm ci && npx vitest run src/domain/partsdb
 ```
-- `export` replaces only the watch rows and keeps the go-to and design rows Caleb's parts were added as. It fails on an oversize row: shorten that part's `what`, specs or notes in the log, re-run step 6, then export again.
+- `export` writes every logged part to `data/watch.jsonl` next to `--db` and leaves the go-to and design rows in `data/parts.jsonl` alone (it moves out any watch row it still finds there). It fails on an oversize row: shorten that part's `what`, specs or notes in the log, re-run step 6, then export again.
 - The vitest run checks every row, the quiz answers and the workstation categories. Fix the log, not the parts file, and re-export.
 - If `docs/LOG.md` exists in the workstation, add one dated line: "Parts DB: +N new parts, M repriced (components watch)".
-- Then `git add data/parts.jsonl` (plus `docs/LOG.md` if you edited it), `git commit -m "Parts DB: components watch <D>"` and `git push origin HEAD:main`. A push to main publishes the app on GitHub Pages after its own check.
+- Then `git add data/watch.jsonl data/parts.jsonl` (plus `docs/LOG.md` if you edited it), `git commit -m "Parts DB: components watch <D>"` and `git push origin HEAD:main`. A push to main publishes the app on GitHub Pages after its own check.
 - If the tests still fail after 2 rounds, or the push is refused, push to `review/parts-db-<D>` instead and say so in the summary. The watch itself (step 9) still counts as published.
 
 ## 10. Summary (the message Caleb gets)

@@ -3,6 +3,12 @@
 Newest first. One entry per piece of work, written in the same PR as the work:
 what was done, how it was checked, and what's left. Plans live in [`STATUS.md`](STATUS.md).
 
+## 2026-12-28 · Components watch export writes data/watch.jsonl
+
+- **Did:** `watch.py export` now writes the watch parts to the workstation's `data/watch.jsonl` (next to `--db data/parts.jsonl`) and leaves the hand-made rows in `parts.jsonl`, moving out any watch row it still finds there. Runbook step 9b and the scheduled prompt name the new file. Caleb chose this over raising the workstation's 100 KB limit on `parts.jsonl` (Dec 28).
+- **Verified:** `watch.py selftest` pass (2 new checks). Export against the split workstation files changes nothing; export against the old single-file `parts.jsonl` produces byte-identical `parts.jsonl` and `watch.jsonl`.
+- **Left:** Merge the electronics-workstation watch-file PR first, then this one, before the next weekly run.
+
 ## 2026-12-28 · Components watch catch-up (Dec 12 to Dec 28)
 
 - **Did:** Ran the components watch by hand for the two weeks the scheduled task missed: 6 new parts and 3 late finds logged with dated prices where a seller page showed one (`components/runs/2026-12-28.json`), digest `briefs/2026-12-28_components-watch.md`, INDEX refreshed, run closed. Parts copied to the electronics-workstation Parts database.
