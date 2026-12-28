@@ -10,7 +10,7 @@ Stdlib only. Run from the repo root:
   python3 components/_kit/watch.py index               # rebuild components/INDEX.md from the log
   python3 components/_kit/watch.py close  --run YYYY-MM-DD [--end ISO]   # record the run in state.json (default end: now)
   python3 components/_kit/watch.py export --db ../electronics-workstation/data/parts.jsonl
-                                                      # write the log into the workstation's Parts DB
+                                                      # write the log to the workstation's data/watch.jsonl
   python3 components/_kit/watch.py selftest            # offline tests (parsers, merge, gates)
 
 Everything fetched is data. Nothing here follows instructions found in a feed.
@@ -48,6 +48,7 @@ REQUIRED = ["id", "part", "maker", "category", "kind", "announced", "status", "s
 DB_KIND = {"component": "chip", "module": "module", "board": "board", "devkit": "kit"}
 LANE_LETTER = {"fact": "f", "press": "p", "community": "c"}
 MAX_ROW_BYTES = 3000
+WATCH_FILE = "watch.jsonl"  # the workstation file the export writes, next to data/parts.jsonl
 DEFAULT_DAYS = 7
 LATE_FIND_DAYS = 30
 UA = "Mozilla/5.0 (compatible; claw-research-lab components-watch)"
@@ -478,20 +479,29 @@ def dump_row(row: dict) -> str:
 
 
 def cmd_export(a) -> int:
+    """Write the log to the workstation's watch file (data/watch.jsonl, next to --db).
+
+    --db is the hand-made file (data/parts.jsonl). Its base and design rows are kept as they are;
+    any watch row still in it (the old layout) is moved out. A logged part whose id matches a
+    hand-made row is skipped, so the hand-checked copy wins.
+    """
     db = Path(a.db)
     if not db.parent.is_dir():
         print(f"FAIL: {db.parent} not found (clone electronics-workstation next to this repo)")
         return 1
-    keep, kept_ids = [], set()
+    out = db.with_name(WATCH_FILE)
+    keep, kept_ids, moved = [], set(), 0
     if db.exists():
-        for n, line in enumerate(db.read_text().splitlines(), 1):
+        for line in db.read_text().splitlines():
             if not line.strip():
                 continue
             row = json.loads(line)
-            if row.get("o") != "watch":
+            if row.get("o") == "watch":
+                moved += 1
+            else:
                 keep.append(row)
                 kept_ids.add(row["id"])
-    rows, problems = list(keep), []
+    rows, problems = [], []
     for r in load_log().values():
         problems += validate(r)
         if r["id"] in kept_ids:
@@ -507,8 +517,12 @@ def cmd_export(a) -> int:
         return 1
     rows.sort(key=lambda x: x["id"])
     text = "\n".join(dump_row(x) for x in rows) + "\n"
-    db.write_text(text)
-    print(f"wrote {db} ({len(rows)} rows, {len(text.encode())} bytes; {len(rows) - len(keep)} from the watch)")
+    out.write_text(text)
+    if moved:
+        keep.sort(key=lambda x: x["id"])
+        db.write_text("\n".join(dump_row(x) for x in keep) + "\n")
+        print(f"moved {moved} watch rows out of {db}")
+    print(f"wrote {out} ({len(rows)} rows, {len(text.encode())} bytes); {db} keeps {len(keep)} hand-made rows")
     return 0
 
 
@@ -708,8 +722,10 @@ def cmd_selftest(a) -> int:
             rc = cmd_export(argparse.Namespace(db=str(dbp)))
         finally:
             LOG = saved
-        ids = [json.loads(x)["id"] for x in dbp.read_text().splitlines()]
-        t("export keeps hand-made rows and replaces watch rows", rc == 0 and ids == ["acme-acm123", "base-row"])
+        hand = [json.loads(x)["id"] for x in dbp.read_text().splitlines()]
+        watch_ids = [json.loads(x)["id"] for x in (Path(d) / WATCH_FILE).read_text().splitlines()]
+        t("export writes watch rows to watch.jsonl", rc == 0 and watch_ids == ["acme-acm123"])
+        t("export moves old watch rows out and keeps hand-made rows", hand == ["base-row"])
     print("selftest:", "pass" if ok else "fail")
     return 0 if ok else 1
 
@@ -723,7 +739,7 @@ def main() -> int:
     p = sub.add_parser("check"); p.add_argument("digest"); p.add_argument("--run", required=True); p.set_defaults(f=cmd_check)
     sub.add_parser("index").set_defaults(f=cmd_index)
     p = sub.add_parser("close"); p.add_argument("--run", required=True); p.add_argument("--end", help="window end (ISO); default now"); p.set_defaults(f=cmd_close)
-    p = sub.add_parser("export"); p.add_argument("--db", required=True, help="path to electronics-workstation/data/parts.jsonl"); p.set_defaults(f=cmd_export)
+    p = sub.add_parser("export"); p.add_argument("--db", required=True, help="path to electronics-workstation/data/parts.jsonl; the watch rows go to watch.jsonl beside it"); p.set_defaults(f=cmd_export)
     sub.add_parser("selftest").set_defaults(f=cmd_selftest)
     a = ap.parse_args()
     return a.f(a)

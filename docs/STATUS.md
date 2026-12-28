@@ -7,6 +7,7 @@ This is the hand-off. Read it first; update it in the same PR as the work (see `
 
 ## In flight
 
+- Export to `data/watch.jsonl` (this branch): pull request open, waiting on Caleb's merge, after the electronics-workstation watch-file PR.
 - Weekly components watch (`prompts/components-watch-runbook.md`): last logged run Dec 28 (catch-up for Dec 12 to Dec 28, 18 parts in `components/log.jsonl`). The scheduled task is paused: its runs on Dec 21 and Dec 28 couldn't push because the task has no repositories attached (see Known issues).
 
 ## Next up (ranked)
@@ -20,6 +21,7 @@ Nothing recorded.
 
 ## Waiting on Caleb
 
+- Merge the electronics-workstation watch-file PR, then this repo's export PR.
 - Weekly components watch: add Claws02/claw-research-lab and Claws02/electronics-workstation to the scheduled task's repositories, then turn it back on. Optional: re-paste `setup/cloud-setup.sh` into the research environment so faster-whisper is there from the start.
 
 ## Known issues
