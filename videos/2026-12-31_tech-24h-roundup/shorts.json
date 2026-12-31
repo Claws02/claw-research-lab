@@ -1,0 +1,49 @@
+{
+ "video": "renders/roundup_1080p.mp4",
+ "outDir": "renders/shorts",
+ "series": "What's New in Tech · Dec 31",
+ "cta": "full roundup on the channel",
+ "introSec": 4,
+ "parts": [
+  {
+   "n": 1,
+   "of": 5,
+   "title": "US names the crypto to replace",
+   "hook": "NIST just put an end date on the crypto behind much of the web.",
+   "from": 15.0,
+   "to": 86.3
+  },
+  {
+   "n": 2,
+   "of": 5,
+   "title": "Claude Desktop privacy suit",
+   "hook": "Two subscribers say Claude Desktop inspected their computers without asking.",
+   "from": 86.65,
+   "to": 143.95
+  },
+  {
+   "n": 3,
+   "of": 5,
+   "title": "Snap settles with the states",
+   "hook": "Snap will pay up to $500 million and put time limits on teens.",
+   "from": 144.3,
+   "to": 199.6
+  },
+  {
+   "n": 4,
+   "of": 5,
+   "title": "Grok reportedly trained on Claude",
+   "hook": "SpaceX reportedly used a rival's AI to train Grok, until the rival noticed.",
+   "from": 199.95,
+   "to": 251.25
+  },
+  {
+   "n": 5,
+   "of": 5,
+   "title": "Ladybird lands on Windows",
+   "hook": "A browser built from scratch, with no Chrome inside, now runs on Windows.",
+   "from": 251.6,
+   "to": 298.9
+  }
+ ]
+}

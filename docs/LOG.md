@@ -3,6 +3,12 @@
 Newest first. One entry per piece of work, written in the same PR as the work:
 what was done, how it was checked, and what's left. Plans live in [`STATUS.md`](STATUS.md).
 
+## 2026-12-31 · Weekday roundup: Dec 31 edition
+
+- **Did:** Built and published `videos/2026-12-31_tech-24h-roundup` (5 stories: US crypto deadlines, Claude Desktop lawsuit, Snap settlement, Grok trained on Claude, Ladybird on Windows). Script is 462 words, video 5:12, 5 shorts on `videos/2026-12-31`. Added it to the booth and retired the four editions older than 7 days. Step 9b had nothing to do: `vo-inbox` holds no takes.
+- **Verified:** `check_edition.py all --no-net --verdict`: 290 pass, 2 warn (shorts over 60 s), 0 fail. The shell can't reach news sites in this environment, so sources were opened with WebFetch (see the edition's `verification.md`).
+- **Left:** Caleb's takes. The environment change in STATUS, so voiced cuts can download the speech model.
+
 ## 2026-12-28 · Components watch export writes data/watch.jsonl
 
 - **Did:** `watch.py export` now writes the watch parts to the workstation's `data/watch.jsonl` (next to `--db data/parts.jsonl`) and leaves the hand-made rows in `parts.jsonl`, moving out any watch row it still finds there. Runbook step 9b and the scheduled prompt name the new file. Caleb chose this over raising the workstation's 100 KB limit on `parts.jsonl` (Dec 28).
