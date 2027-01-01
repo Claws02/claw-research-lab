@@ -8,7 +8,8 @@ what was done, how it was checked, and what's left. Plans live in [`STATUS.md`](
 - **Did:** Built and published `videos/2027-01-01_tech-24h-roundup` (5 stories: Virginia cyber emergency, OpenAI and Anthropic privacy mistakes, California's under-16 feed law, Starcloud's orbital data centers, Grok 5 beta). Script is 463 words, video 5:20, 5 shorts on `videos/2027-01-01`. Added it to the booth. Step 9b had nothing to do: `vo-inbox` holds no takes.
 - **Verified:** `check_edition.py all --verdict`: 312 pass, 4 warn (three shorts over 60 s, GitHub link 403 from the shell), 0 fail, with the full link check on. `placement` passes. First scheduled run in the "research" environment: the shell reaches news sites, the HN API and huggingface.co.
 - **Videos page:** first publish was refused (page over 256 MiB). Re-encoded this edition's page copies (shorts 720 px wide, crf 27) and it fit.
-- **Left:** Room on the videos page before Monday. Caleb's takes for Dec 31 and Jan 1. fcc.gov and leginfo.legislature.ca.gov refused the session, so those two stories are [press] only.
+- **Later that day:** another thread re-encoded older page videos and changed `add_to_page.py` to make small copies, so the page has room again.
+- **Left:** Caleb's takes for Dec 31 and Jan 1. fcc.gov and leginfo.legislature.ca.gov refused the session, so those two stories are [press] only.
 
 ## 2026-12-31 · Weekday roundup: Dec 31 edition
 

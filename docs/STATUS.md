@@ -22,14 +22,13 @@ Nothing recorded.
 
 ## Waiting on Caleb
 
-- Say whether the Dec 8 test roundup (about 14 MB) can come off the CLAW videos page, so Monday's fits.
 - Record the Jan 1 and Dec 31 scripts in the booth (about 15 minutes each).
 - Merge the electronics-workstation watch-file PR, if it's still open.
 - Weekly components watch: add Claws02/claw-research-lab and Claws02/electronics-workstation to the scheduled task's repositories, then turn it back on. Optional: re-paste `setup/cloud-setup.sh` into the research environment so faster-whisper is there from the start.
 
 ## Known issues
 
-- The CLAW videos page is almost full: one version holds 256 MiB, and the Jan 1 roundup only fit after its page copies were re-encoded smaller (7.4 MB, was 13.9). The full-quality MP4s are on `videos/2027-01-01`. Another roundup won't fit until something older comes off or gets re-encoded.
+- The CLAW videos page holds 256 MiB per version and filled up on Jan 1. Older shorts were re-encoded smaller the same day and `add_to_page.py` now makes small copies; about 20 MB was reported free after that. Voiced cuts are bigger, so watch the size. Full-quality MP4s stay on the `videos/<date>` branches.
 - Components watch scheduled runs: the git proxy refuses pushes because neither repository is in the run's authorized repository set, and `add_repo` isn't available inside a scheduled run, so the prompt's "attach with add_repo" step can't fix it. The repositories have to be set on the scheduled task itself.
 - The components watch's feed sweep (`watch.py sweep`) fails in sessions whose network blocks the feed hosts; WebFetch still reaches the index pages.
 - Weekday roundup now runs in the "research" environment (confirmed Jan 1): the shell reaches news sites, so the full link check runs. github.com issue pages still answer 403 to the shell; open those with WebFetch.
