@@ -1,0 +1,49 @@
+{
+ "video": "renders/roundup_1080p.mp4",
+ "outDir": "renders/shorts",
+ "series": "What's New in Tech · Jan 1",
+ "cta": "full roundup on the channel",
+ "introSec": 4,
+ "parts": [
+  {
+   "n": 1,
+   "of": 5,
+   "title": "Virginia declares cyber emergency",
+   "hook": "A US state just called in the National Guard over AI-driven cyberattacks.",
+   "from": 15.0,
+   "to": 76.3
+  },
+  {
+   "n": 2,
+   "of": 5,
+   "title": "Two AI labs admit privacy mistakes",
+   "hook": "You turned analytics off. The app sent your code anyway.",
+   "from": 76.65,
+   "to": 139.95
+  },
+  {
+   "n": 3,
+   "of": 5,
+   "title": "California limits teen feeds",
+   "hook": "As of today, endless feeds are off limits for kids under 16 in California.",
+   "from": 140.3,
+   "to": 197.6
+  },
+  {
+   "n": 4,
+   "of": 5,
+   "title": "Data centers in space get a yes",
+   "hook": "The FCC just approved 88,000 satellites that would run AI in space.",
+   "from": 197.95,
+   "to": 253.25
+  },
+  {
+   "n": 5,
+   "of": 5,
+   "title": "Grok 5 arrives in beta",
+   "hook": "Grok jumped 25 points in one release, and now sits right behind the leaders.",
+   "from": 253.6,
+   "to": 306.9
+  }
+ ]
+}
