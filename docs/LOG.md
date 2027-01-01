@@ -3,6 +3,12 @@
 Newest first. One entry per piece of work, written in the same PR as the work:
 what was done, how it was checked, and what's left. Plans live in [`STATUS.md`](STATUS.md).
 
+## 2027-01-01 · Weekday roundup: Jan 1 edition
+
+- **Did:** Built and published `videos/2027-01-01_tech-24h-roundup` (5 stories: Virginia cyber emergency, OpenAI and Anthropic privacy mistakes, California's under-16 feed law, Starcloud's orbital data centers, Grok 5 beta). Script is 463 words, video 5:20, 5 shorts on `videos/2027-01-01`. Added it to the booth. Step 9b had nothing to do: `vo-inbox` holds no takes.
+- **Verified:** `check_edition.py all --verdict`: 312 pass, 4 warn (three shorts over 60 s, GitHub link 403 from the shell), 0 fail, with the full link check on. `placement` passes. First scheduled run in the "research" environment: the shell reaches news sites, the HN API and huggingface.co.
+- **Left:** Caleb's takes for Dec 31 and Jan 1. fcc.gov and leginfo.legislature.ca.gov refused the session, so those two stories are [press] only.
+
 ## 2026-12-31 · Weekday roundup: Dec 31 edition
 
 - **Did:** Built and published `videos/2026-12-31_tech-24h-roundup` (5 stories: US crypto deadlines, Claude Desktop lawsuit, Snap settlement, Grok trained on Claude, Ladybird on Windows). Script is 462 words, video 5:12, 5 shorts on `videos/2026-12-31`. Added it to the booth and retired the four editions older than 7 days. Step 9b had nothing to do: `vo-inbox` holds no takes.
